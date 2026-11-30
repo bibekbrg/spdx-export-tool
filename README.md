@@ -10,7 +10,7 @@ It maps scan results (packages, files, licenses, checksums, relationships) into 
 
 ## Status
 
-✅ **All 4 weeks of must-haves done.** 76 tests passing · 91% coverage · 1,000 files in ~0.15 s · 100% schema-valid output.
+✅ **All 4 weeks of must-haves done.** 82 tests passing · 90% coverage · 1,000 files in ~0.15 s · 100% schema-valid output.
 
 | Week | Focus | Status |
 |---|---|---|
@@ -22,7 +22,7 @@ It maps scan results (packages, files, licenses, checksums, relationships) into 
 | PRD success metric | Target | Result |
 |---|---|---|
 | SPDX 2.3 schema conformance | 100% | 100% |
-| Test coverage | ≥ 85% | 91% |
+| Test coverage | ≥ 85% | 90% |
 | 1,000 files + 50 packages | < 3.0 s | ~0.15 s |
 | Fabricated values | 0 | 0 |
 

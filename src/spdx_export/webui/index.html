@@ -291,21 +291,72 @@
   @keyframes fadeWord { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .aurora, .shiny, .hero h1 .w { animation: none; filter: none; opacity: 1; transform: none; } }
   @media (max-width: 860px) { .input-grid, .why, .steps, .sample-grid { grid-template-columns: 1fr; } .steps div { border-right: none; border-bottom: 1px solid #333; } .tiles { grid-template-columns: repeat(3, 1fr); } .hero h1 { font-size: 30px; } }
+  /* ---------- v5: compact top, phone layout, keyboard focus, calm motion ---------- */
+  @font-face { font-family: "Inter"; src: url("/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  ::selection { background: #C7CBB8; color: #0F1F17; }
+  :focus-visible { outline: 3px solid #C7CBB8; outline-offset: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  main, main > *, .input-grid > *, .overview > *, .banner > div { min-width: 0; }
+  .banner .icon, .legend i { flex: none; }
+  .why code { white-space: nowrap; }
+  .hero { padding-top: 20px; padding-bottom: 26px; }
+  .hero h1 { font-size: clamp(32px, 3.9vw, 46px); letter-spacing: -.035em; max-width: none; text-wrap: balance; }
+  .hero p { max-width: 70ch; margin-top: 10px; text-wrap: pretty; }
+  .cta { margin-top: 18px; }
+  .steps { margin-top: 20px; } .steps div { padding: 10px 14px; } .steps small { font-size: 13px; }
+  .stats { margin-top: 10px; gap: 10px; }
+  .stat { padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .stat b { font-size: 22px; white-space: nowrap; } .stat span { line-height: 1.35; }
+  .nav a { white-space: nowrap; }
+  footer a { display: inline-block; padding: 15px 0; margin: -15px 0; }
+  .drop { width: 100%; height: 100%; align-items: center; min-height: 210px; }
+  .privacy { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: #b7c0ae; max-width: 75ch; }
+  #inputName { text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+  .banner p, td, .kv div, .legend b, .pkg .name, .lic, .node, .row button { overflow-wrap: anywhere; }
+  .kv { grid-template-columns: 170px minmax(0, 1fr); }
+  .tile b { font-variant-numeric: tabular-nums; }
+  .filters, .row, .pkg summary, .node { flex-wrap: wrap; }
+  @media (max-width: 860px) { .drop { min-height: 170px; } }
+  @media (max-width: 640px) {
+    .nav { padding: 10px 16px; } .hero { padding: 10px 16px 18px; } .hero h1 { font-size: 30px; } .hero p { font-size: 16px; }
+    .nav a, .filters button, .row button, .tabs button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
+    .steps div { padding: 8px 2px; text-align: center; border-bottom: none; border-right: 1px solid var(--line); }
+    .steps b { font-size: 12px; margin: 0; } .steps span { display: block; margin: 0 auto 4px; } .steps small { display: none; }
+    .stat { padding: 8px 10px; display: block; } .stat b { font-size: 18px; } .stat span { display: block; }
+    main { padding: 0 16px 40px; margin-top: 16px; } .card { padding: 16px; } .drop { padding: 20px 12px; min-height: 150px; }
+    .tiles { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; } .tile { padding: 10px; } .tile b { font-size: 22px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .tabs button { padding: 8px 6px; }
+    .kv { grid-template-columns: minmax(96px, 36%) minmax(0, 1fr); gap: 8px 10px; }
+    .tree ul { padding-left: 16px; } .tree ul > li::before { left: -16px; width: 12px; }
+    footer { padding: 10px 16px 32px; }
+    /* each table row becomes a labelled block, so nothing is cut off */
+    .data, .data tbody, .data tr, .data td { display: block; }
+    .data thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .data tr { padding: 10px 0; border-bottom: 1px solid rgba(199,203,184,.18); }
+    .data td { display: grid; grid-template-columns: minmax(84px, 32%) minmax(0, 1fr); gap: 10px; padding: 4px 0; border: 0; font-size: 14px; }
+    .data td::before { content: attr(data-label); color: #8fa088; font: 600 12px "Inter", "Segoe UI", sans-serif; }
+    .data td > * { justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .hero h1 .w { opacity: 1; transform: none; }
+    .sample:hover, .btn.light:hover, button:active, .drop.over { transform: none; }
+  }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1F17'/%3E%3Cpath d='M21 11c-1-2-3-3-5-3-3 0-5 1.500-5 4 0 5.500 10 2.500 10 8 0 2.500-2 4-5 4-2.500 0-4.500-1-5.500-3' fill='none' stroke='%23C7CBB8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <header>
-  <div class="aurora"></div>
-  <canvas id="fx"></canvas>
-  <div class="grid-dots"></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="grid-dots" aria-hidden="true"></div>
   <div class="nav">
     <div class="logo"><div class="mark">S</div>SPDX Export Tool</div>
-    <a href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">View code on GitHub ↗</a>
+    <a href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
   <div class="hero">
-    <div class="badge-new"><b>LIVE</b> SPDX 2.3 · official schema validation</div>
     <h1 id="headline" data-text="Turn scan results into a valid SPDX 2.3 SBOM.">Turn scan results into a valid SPDX&nbsp;2.3 SBOM.</h1>
     <p>Upload a scanner's JSON or CSV output. The tool builds a standard Software Bill of Materials, checks it against the official SPDX schema, and never makes up missing data.</p>
     <div class="cta">
@@ -313,15 +364,15 @@
       <a class="btn ghost" href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">View on GitHub</a>
     </div>
     <div class="steps">
-      <div><b><span>1</span>Upload</b>JSON or CSV scan file</div>
-      <div><b><span>2</span>Convert</b>Mapped to SPDX 2.3, unknowns marked</div>
-      <div><b><span>3</span>Validate</b>Official SPDX schema check</div>
-      <div><b><span>4</span>Download</b>Ready-to-share SBOM file</div>
+      <div><b><span>1</span>Upload</b><small>JSON or CSV scan file</small></div>
+      <div><b><span>2</span>Convert</b><small>Mapped to SPDX 2.3, unknowns marked</small></div>
+      <div><b><span>3</span>Validate</b><small>Official SPDX schema check</small></div>
+      <div><b><span>4</span>Download</b><small>Ready-to-share SBOM file</small></div>
     </div>
     <div class="stats">
-      <div class="stat"><b data-count="100" data-suffix="%">0%</b><span>outputs pass the official SPDX 2.3 schema</span></div>
-      <div class="stat"><b data-count="0.15" data-dec="2" data-suffix=" s">0 s</b><span>for 1,000 files + 50 packages</span></div>
-      <div class="stat"><b data-count="76">0</b><span>automated tests passing</span></div>
+      <div class="stat"><b data-count="100" data-suffix="%">100%</b><span>outputs pass the official SPDX 2.3 schema</span></div>
+      <div class="stat"><b data-count="0.15" data-dec="2" data-suffix=" s">0.15 s</b><span>for 1,000 files + 50 packages on our test laptop</span></div>
+      <div class="stat"><b data-count="79">79</b><span>automated tests passing</span></div>
       <div class="stat"><b data-count="0">0</b><span>values ever guessed or invented</span></div>
     </div>
   </div>
@@ -331,10 +382,12 @@
   <section class="card spot" id="try">
     <h2>Choose a scan file</h2>
     <div class="input-grid">
-      <div class="drop" id="drop">
-        <div class="ico">⇪</div>
-        <strong>Drop a .json or .csv scan file here</strong>
-        <span class="muted">or click to browse · up to 20 MB</span>
+      <div>
+        <button type="button" class="drop" id="drop" aria-describedby="privacy">
+          <span class="ico" aria-hidden="true">⇪</span>
+          <strong>Drop a .json or .csv scan file here</strong>
+          <span class="muted">or click to browse · up to 20 MB</span>
+        </button>
         <input type="file" id="file" accept=".json,.csv" hidden>
       </div>
       <div>
@@ -342,22 +395,25 @@
         <div class="sample-grid" id="samples"></div>
       </div>
     </div>
+    <p class="privacy" id="privacy">Your file is sent to this website's server to be converted. The tool deletes its temporary copy afterwards. Don't upload private or confidential files.</p>
   </section>
+
+  <p class="sr-only" id="status" role="status" aria-live="polite"></p>
 
   <section class="card hidden" id="resultCard">
     <h2>Result: <span id="inputName" class="mono"></span></h2>
     <div id="banner" class="banner"></div>
     <div class="tiles" id="tiles"></div>
-    <div class="tabs" id="tabs">
-      <button data-tab="packages">Packages &amp; files</button>
-      <button data-tab="relationships">Relationships</button>
-      <button data-tab="gaps">Gap report</button>
-      <button data-tab="json">SPDX JSON</button>
+    <div class="tabs hidden" id="tabs" role="tablist" aria-label="Result details">
+      <button type="button" role="tab" id="btn-packages" aria-controls="tab-packages" data-tab="packages">Packages &amp; files</button>
+      <button type="button" role="tab" id="btn-relationships" aria-controls="tab-relationships" data-tab="relationships">Relationships</button>
+      <button type="button" role="tab" id="btn-gaps" aria-controls="tab-gaps" data-tab="gaps">Gap report</button>
+      <button type="button" role="tab" id="btn-json" aria-controls="tab-json" data-tab="json">SPDX JSON</button>
     </div>
-    <div id="tab-packages"></div>
-    <div id="tab-relationships"></div>
-    <div id="tab-gaps"></div>
-    <div id="tab-json"></div>
+    <div id="tab-packages" class="hidden" role="tabpanel" aria-labelledby="btn-packages" tabindex="0"></div>
+    <div id="tab-relationships" class="hidden" role="tabpanel" aria-labelledby="btn-relationships" tabindex="0"></div>
+    <div id="tab-gaps" class="hidden" role="tabpanel" aria-labelledby="btn-gaps" tabindex="0"></div>
+    <div id="tab-json" class="hidden" role="tabpanel" aria-labelledby="btn-json" tabindex="0"></div>
   </section>
 
   <section class="card hidden" id="speedCard">
@@ -369,9 +425,9 @@
     <h2>Why this tool, and not just AI?</h2>
     <div class="why">
       <div><b>Never guesses</b>Unknown values become NOASSERTION; missing required data is an error. AI can invent a license or checksum.</div>
-      <div><b>Same output every time</b>Deterministic IDs and ordering, so results can be audited and compared between releases.</div>
+      <div><b>Repeatable rules</b>The same scan gets the same IDs and order. Downloads here also record the current time; for identical files, set <code>--created</code> on the command line.</div>
       <div><b>Officially validated</b>Every file is checked against the official SPDX 2.3 JSON schema before it is saved.</div>
-      <div><b>Traceable, offline, fast</b>Every value traces back to the scan. Runs locally; 1,000 files in well under a second.</div>
+      <div><b>Traceable</b>Every value comes from the scan or a documented rule. To keep files on your own computer, run the tool there instead of using a hosted site.</div>
     </div>
   </section>
 </main>
@@ -383,6 +439,15 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const NA = new Set(["NOASSERTION", "NONE"]);
+const TABS = ["packages", "relationships", "gaps", "json"];
+const MAX_MB = 20;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const jumpTo = (el) => el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const announce = (text) => { $("#status").textContent = text; };
+
+if (["127.0.0.1", "localhost", "[::1]"].includes(location.hostname))
+  $("#privacy").textContent = "You're running the tool on this computer, so your file is converted here and isn't sent online.";
 
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -394,9 +459,27 @@ function h(tag, attrs = {}, ...kids) {
 }
 const val = (v) => (v == null ? h("span", { class: "muted" }, "-") : NA.has(v) ? h("span", { class: "na" }, v) : String(v));
 
-async function post(url, body) {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await r.json();
+// Table that turns into labelled blocks on phones. The roles keep it a table for screen readers.
+function dataTable(headers, rows) {
+  return h("table", { class: "data", role: "table" },
+    h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, headers.map((t) => h("th", { role: "columnheader", scope: "col" }, t)))),
+    h("tbody", { role: "rowgroup" }, rows.map((cells) => h("tr", { role: "row" },
+      cells.map((c, i) => h("td", { role: "cell", "data-label": headers[i] }, c instanceof Node ? c : h("span", {}, c)))))));
+}
+const mono = (text, attrs = {}) => h("span", { class: "mono", ...attrs }, text);
+
+async function post(url, body, signal) {
+  let r, data;
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal }); }
+  catch (err) {
+    if (err.name === "AbortError") throw err;
+    throw new Error("Couldn't reach the server. Check that it's running, then try again.");
+  }
+  try { data = await r.json(); }
+  catch (err) {
+    if (err.name === "AbortError") throw err;
+    throw new Error("The server sent an unexpected reply. Wait a minute, then try again.");
+  }
   if (!r.ok) throw new Error(data.error || r.statusText);
   return data;
 }
@@ -433,42 +516,67 @@ fileInput.addEventListener("change", () => fileInput.files[0] && readFile(fileIn
 ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (e) => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
 
-function readFile(f) {
-  const reader = new FileReader();
-  reader.onload = () => convert({ filename: f.name, content: reader.result });
-  reader.readAsText(f);
-  fileInput.value = "";
+// Each file or sample gets a new run number. A reply is shown only if its run is still the newest,
+// and everything from the previous result is removed as soon as a new run starts.
+let currentRun = 0, pending = null;
+function beginRun(name) {
+  pending?.abort();
+  pending = new AbortController();
+  $("#inputName").textContent = name;
+  $("#banner").className = "banner";
+  $("#banner").replaceChildren();
+  $("#tiles").replaceChildren();
+  $("#tabs").classList.add("hidden");
+  TABS.forEach((t) => { $("#tab-" + t).replaceChildren(); $("#tab-" + t).classList.add("hidden"); });
+  $("#resultCard").classList.remove("hidden", "reveal");
+  announce(`Converting ${name}`);
+  jumpTo($("#resultCard"));
+  return ++currentRun;
 }
 
-async function convert(body) {
+function readFile(f) {
+  fileInput.value = "";
+  const run = beginRun(f.name);
+  if (!/\.(json|csv)$/i.test(f.name)) return showBanner("err", "✖", "This file type isn't supported", "Choose a .json or .csv scan file.");
+  if (f.size > MAX_MB * 1024 * 1024) return showBanner("err", "✖", "This file is too large", `Choose a file smaller than ${MAX_MB} MB.`);
+  const reader = new FileReader();
+  reader.onload = () => run === currentRun && convert({ filename: f.name, content: reader.result }, run);
+  reader.onerror = () => run === currentRun && showBanner("err", "✖", "Could not read this file", "Check that the file still exists, then choose it again.");
+  reader.readAsText(f);
+}
+
+async function convert(body, run = beginRun(body.sample || body.filename)) {
   const card = $("#resultCard");
-  card.classList.remove("hidden", "reveal");
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
   const msg = h("span", {}, "Reading the scan…");
   $("#banner").className = "banner"; $("#banner").replaceChildren(h("div", { class: "loader" }, h("i"), msg));
   const phases = ["Reading the scan…", "Mapping to SPDX 2.3…", "Checking against the official schema…"];
   let i = 0; const timer = setInterval(() => { i = Math.min(i + 1, phases.length - 1); msg.textContent = phases[i]; }, 260);
   try {
-    const [result] = await Promise.all([post("/api/convert", body), new Promise((r) => setTimeout(r, 800))]);
-    clearInterval(timer); render(result);
-  } catch (err) { clearInterval(timer); showBanner("err", "✖", "Could not read this file", err.message); $("#tiles").replaceChildren(); }
+    const [result] = await Promise.all([post("/api/convert", body, pending.signal), new Promise((r) => setTimeout(r, calm ? 0 : 800))]);
+    if (run !== currentRun) return;
+    render(result);
+  } catch (err) {
+    if (run !== currentRun) return;
+    showBanner("err", "✖", "Could not convert this file", err.message);
+  } finally { clearInterval(timer); }
   void card.offsetWidth; card.classList.add("reveal");
 }
 
 // ---------------------------------------------------------------- result
 function showBanner(kind, icon, title, text) {
   $("#banner").className = "banner " + kind;
-  $("#banner").replaceChildren(h("div", { class: "icon" }, icon), h("div", {}, h("h3", {}, title), h("p", {}, text)));
+  $("#banner").replaceChildren(h("div", { class: "icon", "aria-hidden": "true" }, icon), h("div", {}, h("h3", {}, title), h("p", {}, text)));
+  announce(`${$("#inputName").textContent}: ${title}. ${text}`);
 }
 
 function render(r) {
   $("#inputName").textContent = r.input;
   const g = r.gaps;
   if (r.ok && g.WARNING === 0) showBanner("ok", "✔", "Valid SPDX 2.3 document", "Passed the official SPDX 2.3 JSON schema. Nothing was missing.");
-  else if (r.ok) showBanner("warn", "⚠", `Valid SPDX 2.3 document, with ${g.WARNING} gap warning(s)`, "Unknown values were written as NOASSERTION, never guessed. See the gap report.");
+  else if (r.ok) showBanner("warn", "⚠", `Valid SPDX 2.3 document, with ${plural(g.WARNING, "gap warning")}`, "Unknown values say NOASSERTION, which means \"not known\". Nothing was guessed. See the gap report.");
   else {
     const stage = { input: "the input has errors", mapping: "mapping failed", schema: "the output failed the official schema" }[r.failed_stage];
-    showBanner("err", "✖", `Refused: ${stage}`, `${g.ERROR} error(s) found. No SPDX file was created, because nothing is guessed.`);
+    showBanner("err", "✖", `Refused: ${stage}`, `${plural(g.ERROR, "error")} found, so no SPDX file was created. Fix the problems listed below, then try the file again.`);
   }
 
   const tile = (n, label, kind = "") => h("div", { class: "tile " + kind }, h("b", {}, String(n)), h("span", {}, label));
@@ -482,14 +590,29 @@ function render(r) {
   renderGaps(r.diagnostics);
   renderJson(r);
   const tabs = $("#tabs").querySelectorAll("button");
+  $("#tabs").classList.remove("hidden");
   tabs.forEach((b) => (b.disabled = !r.document && b.dataset.tab !== "gaps"));
   showTab(r.document ? "packages" : "gaps");
 }
 
 function showTab(name) {
-  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-  ["packages", "relationships", "gaps", "json"].forEach((t) => $("#tab-" + t).classList.toggle("hidden", t !== name));
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  TABS.forEach((t) => $("#tab-" + t).classList.toggle("hidden", t !== name));
 }
+$("#tabs").addEventListener("keydown", (e) => {
+  const open = [...document.querySelectorAll("#tabs button:not(:disabled)")], at = open.indexOf(document.activeElement);
+  const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: open.length - 1 }[e.key];
+  if (at < 0 || to === undefined) return;
+  e.preventDefault();
+  const next = open[(to + open.length) % open.length];
+  showTab(next.dataset.tab);
+  next.focus();
+});
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) showTab(b.dataset.tab); });
 
 function renderPackages(doc) {
@@ -501,7 +624,7 @@ function renderPackages(doc) {
   for (const r of doc.relationships) if (r.relationshipType === "CONTAINS" && filesById[r.relatedSpdxElement])
     (contains[r.spdxElementId] ||= []).push(filesById[r.relatedSpdxElement]);
 
-  box.append(licenseOverview(doc), h("div", { class: "section-label" }, `${doc.packages.length} packages · click to expand`));
+  box.append(licenseOverview(doc), h("div", { class: "section-label" }, `${plural(doc.packages.length, "package")} · select one to expand`));
   doc.packages.forEach((p, idx) => {
     const files = contains[p.SPDXID] || [];
     const vc = p.packageVerificationCode ? p.packageVerificationCode.packageVerificationCodeValue : null;
@@ -514,42 +637,45 @@ function renderPackages(doc) {
         h("div", {}, "License concluded"), h("div", {}, val(p.licenseConcluded)),
         h("div", {}, "Copyright"), h("div", {}, val(p.copyrightText)),
         h("div", {}, "Verification code"), h("div", { class: "mono" }, vc || "- (no files analysed)")),
-      files.length ? h("table", {},
-        h("tr", {}, h("th", {}, "File"), h("th", {}, "License found"), h("th", {}, "License concluded"), h("th", {}, "SHA1")),
-        files.map((f) => h("tr", {}, h("td", { class: "mono" }, f.fileName), h("td", {}, val(f.licenseInfoInFiles.join(", "))),
-          h("td", {}, val(f.licenseConcluded)), h("td", { class: "mono", title: f.checksums[0].checksumValue }, f.checksums[0].checksumValue.slice(0, 12) + "…"))))
+      files.length ? dataTable(["File", "License found", "License concluded", "SHA1"],
+        files.map((f) => [mono(f.fileName), val(f.licenseInfoInFiles.join(", ")), val(f.licenseConcluded),
+          mono(f.checksums[0].checksumValue.slice(0, 12) + "…", { title: f.checksums[0].checksumValue })]))
         : h("div", { class: "muted" }, "No files listed for this package."));
     const attrs = { class: "pkg" }; if (idx === 0) attrs.open = "";
     box.append(h("details", attrs,
       h("summary", {}, h("span", {}, h("span", { class: "name" }, p.name + " "), h("span", { class: "meta" }, p.versionInfo ? "v" + p.versionInfo : "version not given")),
-        h("span", { class: "meta" }, `${files.length} file(s)  `, h("span", { class: "lic" + (NA.has(p.licenseDeclared) ? " na" : "") }, p.licenseDeclared))), body));
+        h("span", { class: "meta" }, `${plural(files.length, "file")}  `, h("span", { class: "lic" + (NA.has(p.licenseDeclared) ? " na" : "") }, p.licenseDeclared))), body));
   });
 }
 
 // license breakdown donut (SVG)
-const PALETTE = ["#0F1F17", "#1E3A2E", "#3E5A3F", "#6B7F67", "#C7CBB8", "#3D4337", "#8a9a7a", "#a9b39a"];
+// every colour has at least 3:1 contrast on the dark card
+const PALETTE = ["#8FCB9B", "#E6DFB8", "#4FA07A", "#D9A77A", "#7FB8C4", "#B8D1A8", "#C98F8F", "#A9A3D6"];
+const UNKNOWN = "#7D8A78";
+const colourOf = (lic, i) => (NA.has(lic) ? UNKNOWN : PALETTE[i % PALETTE.length]);
 function svg(tag, attrs = {}) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
 function licenseOverview(doc) {
   const counts = {};
   doc.packages.forEach((p) => (counts[p.licenseDeclared] = (counts[p.licenseDeclared] || 0) + 1));
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const total = doc.packages.length, R = 54, C = 2 * Math.PI * R;
-  const chart = svg("svg", { viewBox: "0 0 140 140", width: "180", height: "180", class: "donut" });
+  const chart = svg("svg", { viewBox: "0 0 140 140", width: "180", height: "180", class: "donut", role: "img",
+    "aria-label": "Licenses declared: " + entries.map(([lic, n]) => `${lic} ${n} of ${total}`).join(", ") });
   chart.append(svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: "#eef0e8", "stroke-width": 18 }));
   let offset = 0;
   entries.forEach(([lic, n], i) => {
-    const len = (n / total) * C;
-    const c = svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: NA.has(lic) ? "#C7CBB8" : PALETTE[i % PALETTE.length],
+    const len = (n / total) * C, gap = entries.length > 1 ? Math.min(2, len / 2) : 0;
+    const c = svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: colourOf(lic, i),
       "stroke-width": 18, "stroke-dasharray": `0 ${C}`, "stroke-dashoffset": -offset, transform: "rotate(-90 70 70)" });
-    requestAnimationFrame(() => requestAnimationFrame(() => c.setAttribute("stroke-dasharray", `${len} ${C - len}`)));
+    requestAnimationFrame(() => requestAnimationFrame(() => c.setAttribute("stroke-dasharray", entries.length > 1 ? `${len - gap} ${C - len + gap}` : "none")));
     chart.append(c); offset += len;
   });
   const t1 = svg("text", { x: 70, y: 68, "text-anchor": "middle", "font-size": 26, "font-weight": 800, fill: "#0F1F17" }); t1.textContent = total;
-  const t2 = svg("text", { x: 70, y: 86, "text-anchor": "middle", "font-size": 10, fill: "#6B7F67" }); t2.textContent = "packages";
+  const t2 = svg("text", { x: 70, y: 86, "text-anchor": "middle", "font-size": 10, fill: "#6B7F67" }); t2.textContent = total === 1 ? "package" : "packages";
   chart.append(t1, t2);
   const legend = h("div", { class: "legend" }, h("div", { class: "section-label" }, "Licenses declared"),
-    entries.map(([lic, n], i) => h("div", {}, h("i", { style: `background:${NA.has(lic) ? "#C7CBB8" : PALETTE[i % PALETTE.length]}` }),
-      h("b", {}, lic), h("span", { class: "muted" }, `${n} package${n > 1 ? "s" : ""} · ${Math.round((n / total) * 100)}%`))));
+    entries.map(([lic, n], i) => h("div", {}, h("i", { style: `background:${colourOf(lic, i)}` }),
+      h("b", {}, lic), h("span", { class: "muted" }, `${plural(n, "package")} · ${Math.round((n / total) * 100)}%`))));
   return h("div", { class: "overview" }, chart, legend);
 }
 
@@ -581,9 +707,8 @@ function renderRelationships(doc) {
       h("ul", {}, roots.map((id) => node(id, new Set([id])))))),
     h("div", { class: "section-label" }, "All relationships"),
     h("p", { class: "muted" }, "Read each row as a sentence: A — relationship → B."),
-    h("table", {}, h("tr", {}, h("th", {}, "A"), h("th", {}, "Relationship"), h("th", {}, "B")),
-      rels.map((r) => h("tr", {}, h("td", {}, names[r.spdxElementId] || r.spdxElementId),
-        h("td", {}, h("code", {}, r.relationshipType)), h("td", {}, names[r.relatedSpdxElement] || r.relatedSpdxElement)))));
+    dataTable(["A", "Relationship", "B"], rels.map((r) => [names[r.spdxElementId] || r.spdxElementId,
+      h("code", {}, r.relationshipType), names[r.relatedSpdxElement] || r.relatedSpdxElement])));
 }
 
 let gapFilter = "ALL";
@@ -592,13 +717,13 @@ function renderGaps(diags) {
   const draw = () => {
     const rows = diags.filter((d) => gapFilter === "ALL" || d.severity === gapFilter);
     const counts = (s) => diags.filter((d) => d.severity === s).length;
-    const btn = (k, label) => h("button", { class: gapFilter === k ? "active" : "", onclick: () => { gapFilter = k; draw(); } }, label);
+    const btn = (k, label) => h("button", { type: "button", class: gapFilter === k ? "active" : "", "aria-pressed": String(gapFilter === k),
+      onclick: () => { gapFilter = k; draw(); box.querySelector("[aria-pressed=true]").focus(); } }, label);
     box.replaceChildren(
       h("div", { class: "filters" }, btn("ALL", `All (${diags.length})`), btn("ERROR", `Errors (${counts("ERROR")})`),
         btn("WARNING", `Warnings (${counts("WARNING")})`), btn("INFO", `Info (${counts("INFO")})`)),
-      rows.length ? h("table", {}, h("tr", {}, h("th", {}, "Severity"), h("th", {}, "Where"), h("th", {}, "Field"), h("th", {}, "Message")),
-        rows.map((d) => h("tr", {}, h("td", {}, h("span", { class: "chip " + d.severity }, d.severity)),
-          h("td", { class: "mono" }, d.location), h("td", { class: "mono" }, d.field), h("td", {}, d.message))))
+      rows.length ? dataTable(["Severity", "Where", "Field", "Message"],
+        rows.map((d) => [h("span", { class: "chip " + d.severity }, d.severity), mono(d.location), mono(d.field), d.message]))
         : h("p", { class: "muted" }, diags.length ? "Nothing in this category." : "No gaps: every field was present in the scan."));
   };
   gapFilter = "ALL";
@@ -624,7 +749,7 @@ async function runSpeedTest() {
   const card = $("#speedCard"), out = $("#speed");
   card.classList.remove("hidden");
   out.replaceChildren(h("span", { class: "spinner" }, "Generating 50 packages and 1,000 files, then running the full pipeline…"));
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  jumpTo(card);
   try {
     const s = await post("/api/speed-test", {});
     const pct = Math.max(1, Math.min(100, (s.total / s.target) * 100));
@@ -634,13 +759,14 @@ async function runSpeedTest() {
           h("p", {}, `PRD target: under ${s.target.toFixed(1)} s. ${s.passed ? "PASS, about " + Math.round(s.target / s.total) + "× faster than needed." : "FAIL"}`))),
       h("div", { class: "bar" }, h("div", { style: `width:${pct}%` })),
       h("div", { class: "muted" }, `Used ${pct.toFixed(1)}% of the time budget`),
-      h("table", { style: "margin-top:10px" }, h("tr", {}, h("th", {}, "Step"), h("th", {}, "Time")),
-        Object.entries(s.steps).map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", { class: "mono" }, v.toFixed(3) + " s")))));
-  } catch (err) { out.replaceChildren(h("p", {}, "Speed test failed: " + err.message)); }
+      dataTable(["Step", "Time"], Object.entries(s.steps).map(([k, v]) => [k, mono(v.toFixed(3) + " s")])));
+    announce(`Speed test finished: ${s.total.toFixed(3)} seconds`);
+  } catch (err) { out.replaceChildren(h("p", {}, "Speed test failed: " + err.message)); announce("Speed test failed. " + err.message); }
 }
 
 // hero: count-up stats + animated pipeline steps
 function countUp() {
+  if (calm) return;  // the final numbers are already in the page
   document.querySelectorAll("[data-count]").forEach((el) => {
     const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || "0"), suf = el.dataset.suffix || "";
     const start = performance.now(), dur = 1200;
@@ -653,6 +779,7 @@ function countUp() {
   });
 }
 function cycleSteps() {
+  if (calm) return;
   const steps = document.querySelectorAll(".steps div"); let i = 0;
   const go = () => { steps.forEach((s, j) => s.classList.toggle("active", j === i)); i = (i + 1) % steps.length; };
   go(); setInterval(go, 2200);
@@ -686,7 +813,7 @@ document.addEventListener("pointermove", (e) => {
 // header particles: drifting dots joined by faint lines
 function particles() {
   const cv = $("#fx"), ctx = cv.getContext("2d"), host = cv.parentElement;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (calm) return;
   let W, H, pts = [], mouse = { x: -999, y: -999 };
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -721,7 +848,8 @@ function particles() {
 // "Try it now": smooth scroll + flash the upload card
 document.querySelector('a[href="#try"]').addEventListener("click", (e) => {
   e.preventDefault();
-  const t = $("#try"); t.scrollIntoView({ behavior: "smooth", block: "start" });
+  const t = $("#try"); jumpTo(t); $("#drop").focus({ preventScroll: true });
+  if (calm) return;
   t.animate([{ boxShadow: "0 0 0 0 rgba(199,203,184,.0)" }, { boxShadow: "0 0 0 6px rgba(199,203,184,.35)" }, { boxShadow: "0 0 0 0 rgba(199,203,184,.0)" }], { duration: 1200, delay: 350 });
 });
 

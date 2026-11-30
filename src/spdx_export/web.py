@@ -115,6 +115,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             page = resources.files("spdx_export").joinpath("webui", "index.html").read_bytes()
             self._send(200, page, "text/html; charset=utf-8")
+        elif self.path == "/inter.woff2":
+            font = resources.files("spdx_export").joinpath("webui", "inter.woff2").read_bytes()
+            self._send(200, font, "font/woff2")
         elif self.path == "/api/info":
             available = [{"name": n, "label": label} for n, label in SAMPLES.items()
                          if (SAMPLES_DIR / n).is_file()]

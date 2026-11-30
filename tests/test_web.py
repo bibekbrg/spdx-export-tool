@@ -41,6 +41,33 @@ def test_page_is_served(base_url):
     assert b"SPDX Export Tool" in body
 
 
+def test_page_loads_nothing_from_other_sites(base_url):
+    _, _, body = get(base_url + "/")
+    page = body.decode("utf-8")
+    assert "fonts.googleapis.com" not in page
+    assert "<script src=" not in page
+    assert 'rel="stylesheet"' not in page
+    status, ctype, font = get(base_url + "/inter.woff2")
+    assert (status, ctype) == (200, "font/woff2")
+    assert font[:4] == b"wOF2"
+
+
+def test_page_is_clear_about_uploads(base_url):
+    page = get(base_url + "/")[2].decode("utf-8")
+    assert "sent to this website's server" in page
+    assert "Runs locally" not in page
+    assert "offline" not in page.lower()
+    assert "Same output every time" not in page
+
+
+def test_page_has_keyboard_and_screen_reader_support(base_url):
+    page = get(base_url + "/")[2].decode("utf-8")
+    assert '<button type="button" class="drop" id="drop"' in page
+    assert 'role="status" aria-live="polite"' in page
+    assert page.count('role="tab" ') == 4
+    assert page.count('role="tabpanel"') == 4
+
+
 def test_info_lists_samples(base_url):
     _, _, body = get(base_url + "/api/info")
     info = json.loads(body)

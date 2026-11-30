@@ -1,6 +1,7 @@
 """The local web preview: real HTTP requests against a server on a random port."""
 
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -66,6 +67,25 @@ def test_page_has_keyboard_and_screen_reader_support(base_url):
     assert 'role="status" aria-live="polite"' in page
     assert page.count('role="tab" ') == 4
     assert page.count('role="tabpanel"') == 4
+
+
+@pytest.mark.parametrize("element, filename", [("tplJson", "scan-template.json"), ("tplCsv", "scan-template.csv")])
+def test_download_templates_convert(base_url, element, filename):
+    page = get(base_url + "/")[2].decode("utf-8")
+    template = re.search(rf'id="{element}">\s*(.*?)</script>', page, re.S).group(1)
+    _, r = post(base_url + "/api/convert", {"filename": filename, "content": template})
+    assert r["ok"] is True
+    assert r["counts"] == {"packages": 2, "files": 1, "relationships": 1}
+
+
+def test_page_example_matches_real_output(base_url):
+    page = get(base_url + "/")[2].decode("utf-8")
+    block = re.search(r"In the SPDX file.*?<pre>(.*?)</pre>", page, re.S).group(1)
+    shown = json.loads(re.sub(r"</?mark>", "", block))
+    _, r = post(base_url + "/api/convert", {"sample": "missing_fields_scan.json"})
+    libbar = next(p for p in r["document"]["packages"] if p["name"] == "libbar")
+    assert shown.items() <= libbar.items()
+    assert "versionInfo" not in libbar
 
 
 def test_info_lists_samples(base_url):

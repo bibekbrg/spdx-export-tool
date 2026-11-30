@@ -4,168 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPDX Export Tool</title>
+<meta name="description" content="Turn JSON or CSV scan results into a validated SPDX 2.3 SBOM. Missing data is marked, never made up.">
+<meta name="theme-color" content="#08110c">
+<meta property="og:title" content="SPDX Export Tool">
+<meta property="og:description" content="Turn JSON or CSV scan results into a validated SPDX 2.3 SBOM. Missing data is marked, never made up.">
+<meta property="og:type" content="website">
 <style>
-  :root {
-    /* black & white theme */
-    --bg: #f5f5f5; --card: #ffffff; --ink: #000000; --muted: #666666; --line: #dddddd;
-    --brand: #000000; --brand-2: #333333;
-    --ok: #000000; --ok-bg: #ffffff; --warn: #000000; --warn-bg: #eeeeee; --err: #ffffff; --err-bg: #000000;
-    --info: #000000; --info-bg: #ffffff; --mono: Consolas, "Cascadia Mono", monospace;
-  }
+  :root { --brand: #000000; --brand-2: #333333; --ok: #000000; --ok-bg: #ffffff; --warn: #000000; --warn-bg: #eeeeee; --err: #ffffff; --err-bg: #000000; --info: #000000; --info-bg: #ffffff; --mono: Consolas, "Cascadia Mono", monospace; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: var(--bg); color: var(--ink); }
-  header { background: #000; color: #fff; padding: 22px 32px; border-bottom: 1px solid #000; }
+  body { margin: 0; }
   header h1 { margin: 0; font-size: 24px; letter-spacing: .2px; }
   header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
   header .tag { display: inline-block; margin-left: 10px; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.18); vertical-align: middle; }
   main { max-width: 1180px; margin: 0 auto; padding: 22px 24px 60px; display: grid; gap: 18px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(20,33,61,.04); }
-  h2 { font-size: 16px; margin: 0 0 12px; }
-  .muted { color: var(--muted); font-size: 13px; }
-
+  .muted { font-size: 13px; }
   /* input */
   .input-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
-  .drop { border: 2px dashed #b8c3da; border-radius: 10px; padding: 26px; text-align: center; cursor: pointer; transition: .15s; background: #fafbfe; }
-  .drop:hover, .drop.over { border-color: var(--brand-2); background: #eef3ff; }
-  .drop strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .drop { border: 2px dashed #b8c3da; text-align: center; cursor: pointer; }
+  .drop strong { display: block; margin-bottom: 4px; }
   .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-  button:hover { border-color: var(--brand-2); color: var(--brand-2); }
-  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-  button.primary:hover { background: var(--brand-2); color: #fff; }
-  .s-ok::before { content: "● "; color: var(--ok); } .s-warn::before { content: "● "; color: var(--warn); } .s-err::before { content: "● "; color: var(--err); }
-
+  button { font: inherit; border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
   /* result */
-  .banner { border-radius: 10px; padding: 14px 18px; display: flex; gap: 14px; align-items: center; }
+  .banner { display: flex; gap: 14px; align-items: center; }
   .banner .icon { font-size: 26px; line-height: 1; }
-  .banner h3 { margin: 0; font-size: 17px; } .banner p { margin: 3px 0 0; font-size: 13px; }
-  .banner.ok { background: var(--ok-bg); color: var(--ok); } .banner.warn { background: var(--warn-bg); color: var(--warn); } .banner.err { background: var(--err-bg); color: var(--err); }
+  .banner h3 { margin: 0; } .banner p { margin: 3px 0 0; }
   .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
-  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .tile b { display: block; font-size: 22px; } .tile span { font-size: 12px; color: var(--muted); }
-  .tile.err b { color: var(--err); } .tile.warn b { color: var(--warn); } .tile.ok b { color: var(--ok); }
-
+  .tile { border: 1px solid var(--line); }
+  .tile b { display: block; }
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 16px 0 14px; }
-  .tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; color: var(--muted); }
-  .tabs button.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+  .tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; }
+  .tabs button.active { font-weight: 600; }
   .tabs button:disabled { opacity: .4; cursor: default; }
-
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
   code, .mono { font-family: var(--mono); font-size: 12px; }
   .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
-  .chip.ERROR { background: var(--err-bg); color: var(--err); } .chip.WARNING { background: var(--warn-bg); color: var(--warn); } .chip.INFO { background: var(--info-bg); color: var(--info); }
-  .na { background: var(--warn-bg); color: var(--warn); padding: 0 5px; border-radius: 4px; }
-
+  .na { padding: 0 5px; border-radius: 4px; }
   .pkg { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
   .pkg summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   .pkg summary::-webkit-details-marker { display: none; }
-  .pkg summary .name { font-weight: 600; font-size: 15px; }
-  .pkg summary .meta { font-size: 12px; color: var(--muted); }
+  .pkg summary .name { font-weight: 600; }
+  .pkg summary .meta { font-size: 12px; }
   .pkg .body { padding: 0 14px 12px; }
-  .kv { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; font-size: 13px; margin: 4px 0 10px; }
-  .kv div:nth-child(odd) { color: var(--muted); }
-
+  .kv { display: grid; margin: 4px 0 10px; }
   .filters { display: flex; gap: 6px; margin-bottom: 10px; }
-  .filters button { padding: 4px 10px; font-size: 12px; } .filters button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-  pre { background: #0f1b33; color: #dbe6ff; padding: 14px; border-radius: 10px; max-height: 480px; overflow: auto; font-family: var(--mono); font-size: 12px; margin: 0; }
+  .filters button { padding: 4px 10px; font-size: 12px; }
+  pre { padding: 14px; border-radius: 10px; max-height: 480px; overflow: auto; font-family: var(--mono); font-size: 12px; margin: 0; }
   .row { display: flex; gap: 8px; margin-bottom: 10px; }
-
-  .bar { height: 12px; background: #e9edf5; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
-  .bar div { height: 100%; background: var(--ok); }
-  .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .why div { border-left: 3px solid var(--brand-2); padding: 4px 10px; font-size: 13px; }
-  .why b { display: block; margin-bottom: 3px; }
+  .bar { height: 12px; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
+  .bar div { height: 100%; }
+  .why { display: grid; }
+  .why div { border-left: 3px solid var(--brand-2); }
+  .why b { display: block; }
   .hidden { display: none !important; }
   .spinner { color: var(--muted); font-size: 14px; }
   /* black & white details */
-  .drop { border-color: #999; background: #fafafa; }
-  .drop:hover, .drop.over { border-color: #000; background: #f0f0f0; }
-  .s-ok::before { content: "● "; color: #000; } .s-warn::before { content: "◐ "; color: #000; } .s-err::before { content: "○ "; color: #000; }
-  .banner.ok { border: 2px solid #000; } .banner.warn { border: 2px dashed #000; } .banner.err { border: 2px solid #000; }
-  .tile.err b, .tile.warn b, .tile.ok b { color: #000; }
-  .tile.err { border-color: #000; border-width: 2px; }
-  .chip.ERROR { background: #000; color: #fff; } .chip.WARNING { background: #fff; color: #000; border: 1px solid #000; }
-  .chip.INFO { background: #fff; color: #666; border: 1px dashed #999; }
-  .na { background: #fff; color: #000; border: 1px dashed #000; font-style: italic; }
-  .bar div { background: #000; }
-  pre { background: #111; color: #f2f2f2; }
-  .why div { border-left-color: #000; }
-  button:hover { border-color: #000; color: #000; }
-  button.primary { background: #000; border-color: #000; } button.primary:hover { background: #333; }
+  .tile.err { border-width: 2px; }
+  .chip.WARNING { border: 1px solid #000; }
+  .chip.INFO { border: 1px dashed #999; }
+  .na { font-style: italic; }
   /* ---------- v2 layout polish ---------- */
   body { font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   header { padding: 0; }
   .nav { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
   .logo { font-weight: 800; letter-spacing: -.3px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
   .logo .mark { width: 26px; height: 26px; border: 2px solid #fff; border-radius: 6px; display: grid; place-items: center; font-size: 13px; }
-  .nav a { color: #fff; text-decoration: none; font-size: 13px; border: 1px solid #555; padding: 6px 12px; border-radius: 999px; }
-  .nav a:hover { border-color: #fff; }
+  .nav a { text-decoration: none; font-size: 13px; border: 1px solid #555; padding: 6px 12px; border-radius: 999px; }
   .hero { max-width: 1180px; margin: 0 auto; padding: 34px 24px 40px; }
-  .hero h1 { font-size: 40px; line-height: 1.1; letter-spacing: -1px; margin: 0; max-width: 760px; }
-  .hero p { font-size: 16px; opacity: .75; max-width: 680px; margin: 12px 0 0; line-height: 1.5; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 28px; border: 1px solid #333; border-radius: 12px; overflow: hidden; }
-  .steps div { padding: 14px 16px; border-right: 1px solid #333; font-size: 13px; color: #bbb; }
+  .hero h1 { line-height: 1.1; margin: 0; }
+  .hero p { margin: 12px 0 0; line-height: 1.5; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid #333; border-radius: 12px; overflow: hidden; }
+  .steps div { border-right: 1px solid #333; font-size: 13px; }
   .steps div:last-child { border-right: none; }
-  .steps b { display: block; color: #fff; font-size: 14px; margin-bottom: 2px; }
-  .steps span { display: inline-block; width: 20px; height: 20px; border: 1px solid #fff; border-radius: 50%; text-align: center; line-height: 18px; font-size: 11px; color: #fff; margin-right: 6px; }
-  main { margin-top: -18px; }
-  .card { border-radius: 14px; padding: 22px 24px; border-color: #e3e3e3; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #666; font-weight: 700; }
-  .drop { padding: 40px 20px; border-radius: 12px; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .steps b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .steps span { display: inline-block; width: 20px; height: 20px; border: 1px solid #fff; border-radius: 50%; text-align: center; line-height: 18px; font-size: 11px; margin-right: 6px; }
+  .card { border-radius: 14px; padding: 22px 24px; }
+  h2 { font-weight: 700; }
+  .drop { padding: 40px 20px; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; }
   .drop .ico { font-size: 30px; line-height: 1; margin-bottom: 10px; }
   .drop strong { font-size: 17px; }
   .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   .sample { text-align: left; padding: 12px 14px; border-radius: 10px; display: block; width: 100%; }
-  .sample b { display: block; font-size: 14px; margin-bottom: 2px; }
-  .sample small { color: #666; font-size: 12px; line-height: 1.35; display: block; }
-  .sample:hover { background: #000; color: #fff; } .sample:hover small { color: #ccc; }
+  .sample b { font-size: 14px; margin-bottom: 2px; }
+  .sample small { line-height: 1.35; display: block; }
   .sample.speed { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
-  .label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
   .tile { padding: 14px; border-radius: 12px; } .tile b { font-size: 28px; letter-spacing: -.5px; }
   .banner { padding: 16px 20px; border-radius: 12px; }
   .tabs button { font-size: 14px; }
-  footer { max-width: 1180px; margin: 0 auto; padding: 10px 24px 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #666; }
-  footer a { color: #000; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 10px 24px 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; }
   /* ---------- green palette: #0F1F17 #1E3A2E #3E5A3F #6B7F67 #C7CBB8 #3D4337 ---------- */
-  :root { --bg: #eef0e8; --ink: #0F1F17; --muted: #3D4337; --line: #C7CBB8; }
-  body { background: var(--bg); color: #0F1F17; }
-  header { background: radial-gradient(1200px 400px at 20% 0%, #1E3A2E, #0F1F17 70%); color: #eef0e8; border-bottom: none; }
-  .steps { border-color: #3E5A3F; } .steps div { border-color: #3E5A3F; color: #C7CBB8; }
+  header { color: #eef0e8; }
   .steps b, .steps span { color: #eef0e8; } .steps span { border-color: #C7CBB8; }
   .nav a { border-color: #3E5A3F; color: #eef0e8; } .nav a:hover { border-color: #C7CBB8; background: #1E3A2E; }
   .logo .mark { border-color: #C7CBB8; color: #C7CBB8; }
   .card { border-color: #C7CBB8; }
-  h2, .label { color: #6B7F67; }
-  .drop { border-color: #6B7F67; background: #f6f7f1; } .drop:hover, .drop.over { border-color: #1E3A2E; background: #e6eadc; }
-  button { border-color: #C7CBB8; color: #0F1F17; }
-  button:hover { border-color: #1E3A2E; color: #1E3A2E; }
-  .sample:hover { background: #1E3A2E; color: #eef0e8; border-color: #1E3A2E; } .sample:hover small { color: #C7CBB8; }
-  .sample small { color: #3D4337; }
-  .s-ok::before, .s-warn::before, .s-err::before { color: #3E5A3F; }
-  .banner.ok { background: #e6eadc; color: #1E3A2E; border: 2px solid #3E5A3F; }
-  .banner.warn { background: #f4f2e6; color: #3D4337; border: 2px dashed #6B7F67; }
-  .banner.err { background: #0F1F17; color: #eef0e8; border: 2px solid #0F1F17; }
-  .tile { border-color: #C7CBB8; } .tile b { color: #0F1F17; } .tile.ok b { color: #3E5A3F; }
-  .tile.err { border-color: #0F1F17; }
-  .tabs { border-color: #C7CBB8; } .tabs button.active { color: #1E3A2E; border-bottom-color: #1E3A2E; }
-  .chip.ERROR { background: #0F1F17; color: #eef0e8; } .chip.WARNING { border-color: #6B7F67; color: #3D4337; }
-  .na { border-color: #6B7F67; color: #3E5A3F; background: #f4f2e6; }
-  .filters button.active { background: #1E3A2E; border-color: #1E3A2E; color: #eef0e8; }
-  button.primary { background: #1E3A2E; border-color: #1E3A2E; color: #eef0e8; } button.primary:hover { background: #3E5A3F; color: #eef0e8; }
-  .bar { background: #C7CBB8; } .bar div { background: #3E5A3F; }
-  pre { background: #0F1F17; color: #C7CBB8; }
-  .why div { border-left-color: #3E5A3F; }
-  th { color: #6B7F67; } td, th { border-color: #dfe2d4; }
-  footer, footer a { color: #3D4337; }
+  .sample:hover small { color: #C7CBB8; }
+  .banner.ok { border: 2px solid #3E5A3F; }
+  .banner.warn { border: 2px dashed #6B7F67; }
+  .banner.err { border: 2px solid #0F1F17; }
+  .na { border-color: #6B7F67; }
   /* ---------- v3: stats, animations, charts, tree ---------- */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
-  .stat { background: rgba(199,203,184,.06); border: 1px solid #3E5A3F; border-radius: 12px; padding: 14px 16px; }
-  .stat b { display: block; font-size: 30px; letter-spacing: -1px; color: #eef0e8; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { border: 1px solid #3E5A3F; border-radius: 12px; }
+  .stat b { display: block; letter-spacing: -1px; color: #eef0e8; font-variant-numeric: tabular-nums; }
   .stat span { font-size: 12px; color: #C7CBB8; }
-  .steps div { transition: background .4s, color .4s; position: relative; }
-  .steps div.active { background: #1E3A2E; color: #eef0e8; }
+  .steps div { position: relative; }
   .steps div.active span { background: #C7CBB8; color: #0F1F17; }
   .steps div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: #C7CBB8; transition: width 1.1s linear; }
   .steps div.active::after { width: 100%; }
@@ -174,20 +117,20 @@
   .card, .hero h1, .hero p, .steps, .stats { animation: fadeUp .6s ease both; }
   .hero p { animation-delay: .08s; } .steps { animation-delay: .16s; } .stats { animation-delay: .24s; }
   .reveal { animation: fadeUp .45s ease both; }
-  .tile { animation: pop .35s ease both; } .tile:nth-child(2){animation-delay:.04s} .tile:nth-child(3){animation-delay:.08s}
-  .tile:nth-child(4){animation-delay:.12s} .tile:nth-child(5){animation-delay:.16s} .tile:nth-child(6){animation-delay:.2s}
+  .tile { animation: pop .35s ease both; } .tile:nth-child(2) { animation-delay:.04s; } .tile:nth-child(3) { animation-delay:.08s; }
+  .tile:nth-child(4) { animation-delay:.12s; } .tile:nth-child(5) { animation-delay:.16s; } .tile:nth-child(6) { animation-delay:.2s; }
   .sample, button { transition: background .2s, color .2s, border-color .2s, transform .12s, box-shadow .2s; }
-  .sample:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,31,23,.15); }
+  .sample:hover { transform: translateY(-2px); }
   button:active { transform: scale(.98); }
-  .drop { transition: border-color .2s, background .2s, transform .2s; } .drop.over { transform: scale(1.01); }
-  .loader { display: flex; gap: 10px; align-items: center; color: #3D4337; font-size: 14px; }
-  .loader i { width: 18px; height: 18px; border: 2px solid #C7CBB8; border-top-color: #1E3A2E; border-radius: 50%; animation: spin .7s linear infinite; }
+  .drop { transition: border-color .2s, background .2s, transform .2s; }
+  .loader { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+  .loader i { width: 18px; height: 18px; border: 2px solid #C7CBB8; border-radius: 50%; animation: spin .7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .pkg { transition: box-shadow .2s, border-color .2s; } .pkg:hover { border-color: #6B7F67; box-shadow: 0 6px 18px rgba(15,31,23,.08); }
+  .pkg { transition: box-shadow .2s, border-color .2s; }
   .pkg summary .name { font-size: 16px; }
-  .lic { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #1E3A2E; color: #eef0e8; letter-spacing: .3px; }
-  .lic.na { background: #f4f2e6; color: #3E5A3F; border: 1px dashed #6B7F67; font-style: normal; }
-  .overview { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; margin-bottom: 16px; padding: 16px; border: 1px solid #C7CBB8; border-radius: 12px; background: #f8f9f3; }
+  .lic { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; letter-spacing: .3px; }
+  .lic.na { font-style: normal; }
+  .overview { display: grid; margin-bottom: 16px; border: 1px solid #C7CBB8; border-radius: 12px; }
   .legend { display: grid; gap: 6px; font-size: 13px; }
   .legend div { display: flex; align-items: center; gap: 8px; }
   .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -196,63 +139,46 @@
   .tree ul { list-style: none; padding-left: 22px; margin: 4px 0; border-left: 1px dashed #6B7F67; }
   .tree li { margin: 4px 0; position: relative; }
   .tree ul > li::before { content: ""; position: absolute; left: -22px; top: 12px; width: 16px; border-top: 1px dashed #6B7F67; }
-  .node { display: inline-flex; gap: 8px; align-items: center; border: 1px solid #C7CBB8; background: #fff; padding: 5px 10px; border-radius: 8px; }
-  .node.root { background: #0F1F17; color: #eef0e8; border-color: #0F1F17; }
-  .node small { color: #6B7F67; } .node.root small { color: #C7CBB8; }
-  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: #6B7F67; font-weight: 700; margin: 6px 0 8px; }
+  .node { display: inline-flex; gap: 8px; align-items: center; border: 1px solid #C7CBB8; padding: 5px 10px; border-radius: 8px; }
+  .node.root { border-color: #0F1F17; }
   @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } .overview { grid-template-columns: 1fr; } }
-
   /* ================= v4: dark "React Bits" style ================= */
   :root { --bg: #08110c; --card: rgba(19,36,27,.72); --ink: #e8ecdf; --muted: #9aa894; --line: rgba(199,203,184,.14); }
   html { background: #08110c; }
   body { background: #08110c; color: #e8ecdf; }
   header { position: relative; overflow: hidden; background: #08110c; border-bottom: 1px solid var(--line); }
   #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  .aurora { position: absolute; inset: -30%; z-index: 0; filter: blur(70px); opacity: .55; pointer-events: none;
-    background: radial-gradient(35% 30% at 25% 30%, #3E5A3F, transparent 70%), radial-gradient(30% 25% at 70% 20%, #1E3A2E, transparent 70%),
-                radial-gradient(30% 30% at 55% 75%, #6B7F67, transparent 70%);
-    animation: aurora 16s ease-in-out infinite alternate; }
+  .aurora { position: absolute; inset: -30%; z-index: 0; pointer-events: none; animation: aurora 16s ease-in-out infinite alternate; }
   @keyframes aurora { 0% { transform: translate(0,0) rotate(0deg) scale(1); } 50% { transform: translate(4%,-3%) rotate(8deg) scale(1.08); } 100% { transform: translate(-4%,3%) rotate(-6deg) scale(1); } }
-  .grid-dots { position: absolute; inset: 0; z-index: 0; opacity: .35; pointer-events: none;
-    background-image: radial-gradient(rgba(199,203,184,.35) 1px, transparent 1px); background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
+  .grid-dots { position: absolute; inset: 0; z-index: 0; opacity: .35; pointer-events: none; background-image: radial-gradient(rgba(199,203,184,.35) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
   .nav, .hero { position: relative; z-index: 1; }
-  .badge-new { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; padding: 4px 12px 4px 4px; border: 1px solid var(--line);
-    border-radius: 999px; background: rgba(15,31,23,.6); color: #C7CBB8; margin-bottom: 18px; }
-  .badge-new b { background: #C7CBB8; color: #0F1F17; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
-  .hero { padding-top: 46px; padding-bottom: 54px; }
-  .hero h1 { font-size: 56px; letter-spacing: -2px; max-width: 900px; }
-  .hero h1 .w { display: inline-block; filter: blur(10px); opacity: 0; transform: translateY(10px); animation: blurIn .7s ease forwards; }
+  .hero h1 .w { display: inline-block; opacity: 0; transform: translateY(10px); animation: blurIn .7s ease forwards; }
   @keyframes blurIn { to { filter: blur(0); opacity: 1; transform: none; } }
-  .shiny { background: linear-gradient(110deg, #C7CBB8 35%, #ffffff 50%, #C7CBB8 65%); background-size: 250% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4s linear infinite; }
+  .shiny { background: linear-gradient(110deg, #C7CBB8 35%, #ffffff 50%, #C7CBB8 65%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4s linear infinite; }
   @keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
   .hero p { color: #b7c0ae; opacity: 1; font-size: 17px; }
-  .cta { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { font-weight: 600; padding: 12px 20px; border-radius: 12px; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; font-size: 15px; }
   .btn.light { background: #e8ecdf; color: #0F1F17; } .btn.light:hover { background: #fff; transform: translateY(-1px); }
   .btn.ghost { border: 1px solid var(--line); color: #e8ecdf; background: rgba(15,31,23,.5); } .btn.ghost:hover { border-color: #C7CBB8; }
-  .steps { background: rgba(8,17,12,.55); backdrop-filter: blur(6px); border-color: var(--line); }
+  .steps { border-color: var(--line); }
   .steps div { border-color: var(--line); color: #9aa894; transition: background .8s ease, color .8s ease; }
   .steps div::after { display: none; }
   .steps div.active { background: rgba(62,90,63,.28); color: #dfe6d6; }
   .steps div span { transition: background .8s ease, color .8s ease; }
-  .stat { background: rgba(8,17,12,.55); backdrop-filter: blur(6px); border-color: var(--line); }
+  .stat { border-color: var(--line); }
   main { margin-top: 24px; }
-  .card { background: var(--card); border: 1px solid var(--line); backdrop-filter: blur(8px); box-shadow: 0 20px 50px rgba(0,0,0,.25); position: relative; overflow: hidden; }
+  .card { border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.25); position: relative; overflow: hidden; }
   .spot { position: relative; overflow: hidden; }
-  .spot::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(199,203,184,.10), transparent 45%); }
+  .spot::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(199,203,184,.10), transparent 45%); }
   .spot:hover::before { opacity: 1; }
-  h2, .label, .section-label, th { color: #8fa088; }
   .muted { color: var(--muted); }
   .drop { background: rgba(8,17,12,.5); border-color: rgba(199,203,184,.3); color: #e8ecdf; }
-  .drop:hover, .drop.over { background: rgba(62,90,63,.18); border-color: #C7CBB8; }
+  .drop:hover { background: rgba(62,90,63,.18); border-color: #C7CBB8; }
   button { background: rgba(8,17,12,.5); border-color: var(--line); color: #e8ecdf; }
   button:hover { border-color: #C7CBB8; color: #fff; }
   .sample small { color: #9aa894; }
   .sample:hover { background: rgba(62,90,63,.35); color: #fff; border-color: #6B7F67; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-  .s-ok::before, .s-warn::before, .s-err::before { color: #C7CBB8; }
   .banner.ok { background: rgba(62,90,63,.22); color: #dfe8d6; border-color: #6B7F67; }
   .banner.warn { background: rgba(199,203,184,.07); color: #e8ecdf; border-color: #9aa894; }
   .banner.err { background: rgba(120,40,30,.22); color: #f2d6cf; border-color: #a5584a; }
@@ -282,8 +208,7 @@
   footer, footer a { color: #8fa088; }
   @media (max-width: 860px) { .hero h1 { font-size: 34px; letter-spacing: -1px; } }
   /* ---- performance: no live blur filters, no glass blur, GPU-friendly animation ---- */
-  .aurora { filter: none; opacity: .45; will-change: transform; animation-duration: 24s;
-    background: radial-gradient(40% 35% at 25% 30%, rgba(62,90,63,.9), transparent 70%), radial-gradient(35% 30% at 72% 22%, rgba(30,58,46,.9), transparent 70%),
+  .aurora { filter: none; opacity: .45; will-change: transform; animation-duration: 24s; background: radial-gradient(40% 35% at 25% 30%, rgba(62,90,63,.9), transparent 70%), radial-gradient(35% 30% at 72% 22%, rgba(30,58,46,.9), transparent 70%),
                 radial-gradient(35% 35% at 55% 78%, rgba(107,127,103,.55), transparent 70%); }
   .card, .steps, .stat { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .card { background: #0f1d16; } .steps, .stat { background: rgba(8,17,12,.72); }
@@ -337,8 +262,69 @@
     .data tr { padding: 10px 0; border-bottom: 1px solid rgba(199,203,184,.18); }
     .data td { display: grid; grid-template-columns: minmax(84px, 32%) minmax(0, 1fr); gap: 10px; padding: 4px 0; border: 0; font-size: 14px; }
     .data td::before { content: attr(data-label); color: #8fa088; font: 600 12px "Inter", "Segoe UI", sans-serif; }
-    .data td > * { justify-self: start; }
+    .data td > * { justify-self: start; align-self: start; }
   }
+  /* ---------- v6: icons, result actions, example, file help, search ---------- */
+  html { scrollbar-color: #3E5A3F #08110c; } pre, .scroll { scrollbar-color: #3E5A3F transparent; }
+  .i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+  .drop .ico .i { width: 34px; height: 34px; } .banner .icon .i { width: 28px; height: 28px; display: block; }
+  .sample b, .sample > span > b { display: flex; align-items: center; gap: 8px; } .sample b .i { color: #C7CBB8; }
+  .sample.busy { opacity: .65; cursor: progress; }
+  body.dragging .drop { border-color: #C7CBB8; background: rgba(62,90,63,.3); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .actions:empty { display: none; }
+  .actions button, .help button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 600; border-radius: 10px; overflow-wrap: anywhere; }
+  .tabs .count { margin-left: 7px; padding: 0 7px; border-radius: 999px; background: rgba(199,203,184,.14); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .help { margin-top: 14px; border-top: 1px solid var(--line); }
+  .help summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; margin-top: 6px; }
+  .help summary::-webkit-details-marker { display: none; }
+  .help summary .i { transition: transform .2s cubic-bezier(.16,1,.3,1); } .help[open] summary .i { transform: rotate(90deg); }
+  .help p { margin: 4px 0 12px; max-width: 72ch; font-size: 14px; line-height: 1.55; color: #b7c0ae; }
+  .help-grid, .ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .help h3, .ba h3 { font-size: 14px; margin: 0 0 8px; }
+  .help pre { max-height: 260px; margin-bottom: 10px; }
+  .ba { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 24px; }
+  .ba pre { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; height: calc(100% - 28px); }
+  .ba pre mark { background: none; color: #E6DFB8; font-weight: 700; }
+  #speed .bar { margin: 14px 0 6px; } #speed .data { margin-top: 12px; }
+  .lead { margin: 0 0 16px; max-width: 72ch; font-size: 15px; line-height: 1.55; color: #b7c0ae; }
+  .jk { color: #8FCB9B; } .js { color: #dfe6d6; } .jn { color: #D9A77A; } .ju { color: #E6DFB8; font-weight: 700; }
+  .find { width: 100%; max-width: 420px; min-height: 44px; margin: 0 0 12px; padding: 8px 14px; font: inherit; color: #e8ecdf; caret-color: #C7CBB8; background: rgba(8,17,12,.6); border: 1px solid #5d6f5c; border-radius: 10px; }
+  .find::placeholder { color: #9aa894; }
+  .pkg summary .i { color: #9aa894; transition: transform .2s cubic-bezier(.16,1,.3,1); } .pkg[open] summary .i { transform: rotate(90deg); }
+  .pkg summary > span:first-child { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  @media (max-width: 860px) { .help-grid, .ba { grid-template-columns: minmax(0, 1fr); gap: 16px; } .ba pre { height: auto; } }
+  @media (max-width: 640px) { .actions button { width: 100%; } .find { max-width: none; font-size: 16px; } }
+  /* ---------- v7: clear headings, medium screens, package details ---------- */
+  h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.015em; text-transform: none; color: #e8ecdf; margin: 0 0 14px; text-wrap: balance; }
+  h2 .mono { font-size: 16px; font-weight: 500; color: #b7c0ae; }
+  .banner h3 { font-size: 18px; } .banner p { font-size: 14px; line-height: 1.5; }
+  .label, .section-label, th { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: #a9b6a1; }
+  .section-label { margin: 18px 0 8px; } .overview .section-label, [role=tabpanel] > .section-label:first-child { margin-top: 0; }
+  .label { line-height: 1; } th { font-size: 13px; } td { font-size: 14px; } .kv { font-size: 14px; gap: 6px 12px; }
+  .sample small, .tile span { font-size: 13px; }
+  .note { margin: 0 0 12px; max-width: 75ch; font-size: 14px; line-height: 1.5; color: #b7c0ae; }
+  .why { grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+  .why div { border: 0; padding: 0; font-size: 15px; line-height: 1.55; max-width: 62ch; } .why b { font-size: 16px; margin-bottom: 4px; }
+  .overview { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; padding: 20px; align-items: start; }
+  .donut { display: block; max-width: 100%; align-self: center; }
+  .legend div:not(.section-label) { flex-wrap: wrap; }
+  .known { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; gap: 8px 12px; font-size: 14px; }
+  .known .fact { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+  .known .track { height: 8px; border-radius: 4px; background: rgba(199,203,184,.14); overflow: hidden; }
+  .known .track i { display: block; height: 100%; border-radius: 4px; background: #8FCB9B; }
+  .known .section-label { grid-column: 1 / -1; } .known .n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: #b7c0ae; }
+  .tree .again { font-style: italic; }
+  @media (max-width: 1000px) { .overview { grid-template-columns: 180px minmax(0, 1fr); } .known { grid-column: 1 / -1; } }
+  @media (min-width: 641px) and (max-width: 860px) {
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } .steps div { border-bottom: 0; border-right: 1px solid var(--line); } .steps div:last-child { border-right: 0; }
+    .sample-grid { grid-template-columns: 1fr 1fr; } .why { grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+  }
+  @media (max-width: 640px) {
+    h2 { font-size: 19px; } .overview { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px; } .donut { margin: 0 auto; }
+    .why { grid-template-columns: minmax(0, 1fr); }
+    .known { grid-template-columns: minmax(0, 1.2fr) minmax(40px, 1fr) auto; gap: 8px; }
+  }
+  @media (pointer: coarse) { .nav a, .tabs button, .filters button, .row button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .hero h1 .w { opacity: 1; transform: none; }
@@ -348,6 +334,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1F17'/%3E%3Cpath d='M21 11c-1-2-3-3-5-3-3 0-5 1.500-5 4 0 5.500 10 2.500 10 8 0 2.500-2 4-5 4-2.500 0-4.500-1-5.500-3' fill='none' stroke='%23C7CBB8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.800 20h18.400zM12 10v4.500M12 17.300v.1"/></symbol>
+  <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</svg>
 <header>
   <div class="aurora" aria-hidden="true"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -372,19 +369,20 @@
     <div class="stats">
       <div class="stat"><b data-count="100" data-suffix="%">100%</b><span>outputs pass the official SPDX 2.3 schema</span></div>
       <div class="stat"><b data-count="0.15" data-dec="2" data-suffix=" s">0.15 s</b><span>for 1,000 files + 50 packages on our test laptop</span></div>
-      <div class="stat"><b data-count="79">79</b><span>automated tests passing</span></div>
+      <div class="stat"><b data-count="82">82</b><span>automated tests passing</span></div>
       <div class="stat"><b data-count="0">0</b><span>values ever guessed or invented</span></div>
     </div>
   </div>
 </header>
 
+<noscript><p style="padding:20px 24px;margin:0;font-size:16px">This page needs JavaScript to convert files. Turn it on in your browser, or use the command-line version from GitHub.</p></noscript>
 <main>
   <section class="card spot" id="try">
     <h2>Choose a scan file</h2>
     <div class="input-grid">
       <div>
         <button type="button" class="drop" id="drop" aria-describedby="privacy">
-          <span class="ico" aria-hidden="true">⇪</span>
+          <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-upload"/></svg></span>
           <strong>Drop a .json or .csv scan file here</strong>
           <span class="muted">or click to browse · up to 20 MB</span>
         </button>
@@ -396,6 +394,14 @@
       </div>
     </div>
     <p class="privacy" id="privacy">Your file is sent to this website's server to be converted. The tool deletes its temporary copy afterwards. Don't upload private or confidential files.</p>
+    <details class="help" id="help">
+      <summary><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>No scan file? Start from a template</summary>
+      <p>Download a template, replace the example values with your own, then drop it in the box above. Each package needs an ID and a name. Each file needs its package ID, path and SHA1, a 40-character code that identifies the file's contents. The zeros in the template are only a placeholder, so replace them with your file's real SHA1. You can leave other values empty if you don't know them.</p>
+      <div class="help-grid">
+        <div><h3>JSON</h3><pre id="showJson" tabindex="0" aria-label="JSON template"></pre><button type="button" id="getJson"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download JSON template</button></div>
+        <div><h3>CSV, one row for each file</h3><pre id="showCsv" tabindex="0" aria-label="CSV template"></pre><button type="button" id="getCsv"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download CSV template</button></div>
+      </div>
+    </details>
   </section>
 
   <p class="sr-only" id="status" role="status" aria-live="polite"></p>
@@ -403,6 +409,7 @@
   <section class="card hidden" id="resultCard">
     <h2>Result: <span id="inputName" class="mono"></span></h2>
     <div id="banner" class="banner"></div>
+    <div class="actions" id="actions"></div>
     <div class="tiles" id="tiles"></div>
     <div class="tabs hidden" id="tabs" role="tablist" aria-label="Result details">
       <button type="button" role="tab" id="btn-packages" aria-controls="tab-packages" data-tab="packages">Packages &amp; files</button>
@@ -421,6 +428,25 @@
     <div id="speed"></div>
   </section>
 
+  <section class="card" id="example">
+    <h2>What happens when data is missing?</h2>
+    <p class="lead">This is <b>libbar</b> from the Missing fields sample. The scan only gives its ID and name, so the tool writes NOASSERTION, SPDX's word for "not known", where it needs a value. Version is optional, so it's left out. The gap report lists all of this.</p>
+    <div class="ba">
+      <div><h3>In the scan</h3><pre>{
+  "id": "pkg-libbar",
+  "name": "libbar"
+}</pre></div>
+      <div><h3>In the SPDX file (part of the package record)</h3><pre>{
+  "name": "libbar",
+  "supplier": <mark>"NOASSERTION"</mark>,
+  "downloadLocation": <mark>"NOASSERTION"</mark>,
+  "licenseDeclared": <mark>"NOASSERTION"</mark>,
+  "licenseConcluded": <mark>"NOASSERTION"</mark>,
+  "copyrightText": <mark>"NOASSERTION"</mark>
+}</pre></div>
+    </div>
+  </section>
+
   <section class="card">
     <h2>Why this tool, and not just AI?</h2>
     <div class="why">
@@ -436,9 +462,44 @@
   <span>Python · SPDX 2.3 · <a href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">GitHub</a></span>
 </footer>
 
+<script type="application/json" id="tplJson">
+{
+  "document_name": "my-app-1.0",
+  "packages": [
+    {
+      "id": "pkg-app",
+      "name": "my-app",
+      "version": "1.0.0",
+      "supplier": "My Team",
+      "origin": "https://example.com/my-app",
+      "declared_license": "MIT",
+      "concluded_license": "",
+      "copyright": ""
+    },
+    { "id": "pkg-lib", "name": "my-library" }
+  ],
+  "files": [
+    {
+      "package_id": "pkg-app",
+      "path": "src/main.c",
+      "sha1": "0000000000000000000000000000000000000000",
+      "found_license": "MIT"
+    }
+  ],
+  "relationships": [
+    { "from": "pkg-app", "type": "DEPENDS_ON", "to": "pkg-lib" }
+  ]
+}
+</script>
+<script type="text/csv" id="tplCsv">
+package_id,package_name,version,supplier,origin,declared_license,concluded_license,package_copyright,file_path,sha1,found_license,file_concluded_license,file_copyright,depends_on
+pkg-app,my-app,1.0.0,My Team,https://example.com/my-app,MIT,,,src/main.c,0000000000000000000000000000000000000000,MIT,,,pkg-lib
+pkg-lib,my-library,,,,,,,,,,,,
+</script>
 <script>
 const $ = (s) => document.querySelector(s);
 const NA = new Set(["NOASSERTION", "NONE"]);
+const ICONS = { ok: "check", warn: "warn", err: "error" };
 const TABS = ["packages", "relationships", "gaps", "json"];
 const MAX_MB = 20;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -456,6 +517,18 @@ function h(tag, attrs = {}, ...kids) {
   }
   for (const k of kids.flat()) e.append(k instanceof Node ? k : document.createTextNode(k ?? ""));
   return e;
+}
+function icon(name) {
+  const e = svg("svg", { class: "i", "aria-hidden": "true" });
+  e.append(svg("use", { href: "#i-" + name }));
+  return e;
+}
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  announce(`Download started: ${name}`);
 }
 const val = (v) => (v == null ? h("span", { class: "muted" }, "-") : NA.has(v) ? h("span", { class: "na" }, v) : String(v));
 
@@ -488,23 +561,23 @@ async function init() {
   let info;
   try { info = await (await fetch("/api/info")).json(); }
   catch {
-    $("#samples").replaceChildren(h("div", { class: "banner warn", style: "grid-column:1/-1" }, h("div", { class: "icon" }, "⚠"),
+    $("#samples").replaceChildren(h("div", { class: "banner warn", style: "grid-column:1/-1" }, h("div", { class: "icon" }, icon("warn")),
       h("div", {}, h("h3", {}, "The server isn't running"), h("p", {}, "Open this page through web.bat (or the live link), not as a file. Samples and conversion need the server."))));
     return;
   }
   const meta = {
-    "valid_scan.json": ["s-ok", "Complete scan: 3 packages, 5 files"],
-    "valid_scan.csv": ["s-ok", "Same data as a CSV table"],
-    "missing_fields_scan.json": ["s-warn", "Gaps become NOASSERTION, never guessed"],
-    "broken_scan.json": ["s-err", "Bad data is refused with every error listed"],
+    "valid_scan.json": ["check", "Complete scan: 3 packages, 5 files"],
+    "valid_scan.csv": ["check", "Same data as a CSV table"],
+    "missing_fields_scan.json": ["warn", "Gaps become NOASSERTION, never guessed"],
+    "broken_scan.json": ["error", "Bad data is refused with every error listed"],
   };
   for (const s of info.samples) {
-    const [cls, desc] = meta[s.name] || ["", ""];
+    const [ico, desc] = meta[s.name] || ["file", ""];
     $("#samples").append(h("button", { class: "sample", onclick: () => convert({ sample: s.name }) },
-      h("b", { class: cls }, s.label), h("small", {}, desc)));
+      h("b", {}, icon(ico), s.label), h("small", {}, desc)));
   }
   $("#samples").append(h("button", { class: "sample speed", id: "speedBtn", onclick: runSpeedTest },
-    h("span", {}, h("b", {}, "▷ Speed test"), h("small", {}, "Generate 1,000 files + 50 packages and time the full pipeline")),
+    h("span", {}, h("b", {}, icon("speed"), "Speed test"), h("small", {}, "Generate 1,000 files + 50 packages and time the full pipeline")),
     h("span", { class: "label" }, "target < 3 s")));
 }
 
@@ -512,9 +585,22 @@ async function init() {
 const drop = $("#drop"), fileInput = $("#file");
 drop.addEventListener("click", () => fileInput.click());
 fileInput.addEventListener("change", () => fileInput.files[0] && readFile(fileInput.files[0]));
-["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", (e) => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
+// a file can be dropped anywhere on the page
+const hasFile = (e) => e.dataTransfer?.types.includes("Files");
+addEventListener("dragover", (e) => { if (hasFile(e)) { e.preventDefault(); document.body.classList.add("dragging"); } });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dragging"); });
+addEventListener("drop", (e) => {
+  if (!hasFile(e)) return;
+  e.preventDefault();
+  document.body.classList.remove("dragging");
+  if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+});
+
+for (const [kind, name, type] of [["Json", "scan-template.json", "application/json"], ["Csv", "scan-template.csv", "text/csv"]]) {
+  const text = $("#tpl" + kind).textContent.trimStart();
+  $("#show" + kind).textContent = text.trimEnd();
+  $("#get" + kind).addEventListener("click", () => saveFile(name, text, type));
+}
 
 // Each file or sample gets a new run number. A reply is shown only if its run is still the newest,
 // and everything from the previous result is removed as soon as a new run starts.
@@ -525,6 +611,7 @@ function beginRun(name) {
   $("#inputName").textContent = name;
   $("#banner").className = "banner";
   $("#banner").replaceChildren();
+  $("#actions").replaceChildren();
   $("#tiles").replaceChildren();
   $("#tabs").classList.add("hidden");
   TABS.forEach((t) => { $("#tab-" + t).replaceChildren(); $("#tab-" + t).classList.add("hidden"); });
@@ -537,11 +624,11 @@ function beginRun(name) {
 function readFile(f) {
   fileInput.value = "";
   const run = beginRun(f.name);
-  if (!/\.(json|csv)$/i.test(f.name)) return showBanner("err", "✖", "This file type isn't supported", "Choose a .json or .csv scan file.");
-  if (f.size > MAX_MB * 1024 * 1024) return showBanner("err", "✖", "This file is too large", `Choose a file smaller than ${MAX_MB} MB.`);
+  if (!/\.(json|csv)$/i.test(f.name)) return showBanner("err", "This file type isn't supported", "Choose a .json or .csv scan file.");
+  if (f.size > MAX_MB * 1024 * 1024) return showBanner("err", "This file is too large", `Choose a file smaller than ${MAX_MB} MB.`);
   const reader = new FileReader();
   reader.onload = () => run === currentRun && convert({ filename: f.name, content: reader.result }, run);
-  reader.onerror = () => run === currentRun && showBanner("err", "✖", "Could not read this file", "Check that the file still exists, then choose it again.");
+  reader.onerror = () => run === currentRun && showBanner("err", "Could not read this file", "Check that the file still exists, then choose it again.");
   reader.readAsText(f);
 }
 
@@ -557,34 +644,52 @@ async function convert(body, run = beginRun(body.sample || body.filename)) {
     render(result);
   } catch (err) {
     if (run !== currentRun) return;
-    showBanner("err", "✖", "Could not convert this file", err.message);
+    showBanner("err", "Could not convert this file", err.message);
   } finally { clearInterval(timer); }
   void card.offsetWidth; card.classList.add("reveal");
 }
 
 // ---------------------------------------------------------------- result
-function showBanner(kind, icon, title, text) {
+function showBanner(kind, title, text) {
   $("#banner").className = "banner " + kind;
-  $("#banner").replaceChildren(h("div", { class: "icon", "aria-hidden": "true" }, icon), h("div", {}, h("h3", {}, title), h("p", {}, text)));
+  $("#banner").replaceChildren(h("div", { class: "icon" }, icon(ICONS[kind])), h("div", {}, h("h3", {}, title), h("p", {}, text)));
+  $("#actions").replaceChildren(chooseAnother());
   announce(`${$("#inputName").textContent}: ${title}. ${text}`);
 }
+const chooseAnother = () => h("button", { type: "button", onclick: () => fileInput.click() }, icon("file"), "Choose another file");
+
+// The main next steps sit right under the result, not inside a tab.
+function renderActions(r) {
+  const stem = r.input.replace(/\.(json|csv)$/i, ""), buttons = [];
+  if (r.spdx_text) buttons.push(h("button", { type: "button", class: "primary", id: "download",
+    onclick: () => saveFile(stem + ".spdx.json", r.spdx_text, "application/json") }, icon("download"), "Download SPDX file"));
+  if (r.diagnostics.length) buttons.push(h("button", { type: "button", id: "downloadGaps",
+    onclick: () => saveFile(stem + ".gap-report.txt", gapText(r.diagnostics), "text/plain") }, icon("download"), "Download gap report"));
+  $("#actions").replaceChildren(...buttons, chooseAnother());
+}
+// same layout as the command-line gap report
+const gapText = (diags) => diags.map((d) =>
+  `${d.severity.padEnd(8)} ${d.location.padEnd(16)} ${d.field.padEnd(18)} ${d.message}`).join("\n") + "\n";
 
 function render(r) {
   $("#inputName").textContent = r.input;
   const g = r.gaps;
-  if (r.ok && g.WARNING === 0) showBanner("ok", "✔", "Valid SPDX 2.3 document", "Passed the official SPDX 2.3 JSON schema. Nothing was missing.");
-  else if (r.ok) showBanner("warn", "⚠", `Valid SPDX 2.3 document, with ${plural(g.WARNING, "gap warning")}`, "Unknown values say NOASSERTION, which means \"not known\". Nothing was guessed. See the gap report.");
+  if (r.ok && g.WARNING === 0) showBanner("ok", "Valid SPDX 2.3 document", "Passed the official SPDX 2.3 JSON schema. Nothing was missing.");
+  else if (r.ok) showBanner("warn", `Valid SPDX 2.3 document, with ${plural(g.WARNING, "gap warning")}`, "Unknown values say NOASSERTION, which means \"not known\". Nothing was guessed. See the gap report.");
   else {
     const stage = { input: "the input has errors", mapping: "mapping failed", schema: "the output failed the official schema" }[r.failed_stage];
-    showBanner("err", "✖", `Refused: ${stage}`, `${plural(g.ERROR, "error")} found, so no SPDX file was created. Fix the problems listed below, then try the file again.`);
+    showBanner("err", `Refused: ${stage}`, `${plural(g.ERROR, "error")} found, so no SPDX file was created. Fix the problems listed below, then try the file again.`);
   }
 
   const tile = (n, label, kind = "") => h("div", { class: "tile " + kind }, h("b", {}, String(n)), h("span", {}, label));
   $("#tiles").replaceChildren(
-    tile(r.counts.packages, "Packages"), tile(r.counts.files, "Files"), tile(r.counts.relationships, "Relationships"),
+    tile(r.counts.packages, r.failed_stage === "input" ? "Accepted packages" : "Packages"), tile(r.counts.files, r.failed_stage === "input" ? "Accepted files" : "Files"),
+    tile(r.counts.relationships, r.failed_stage === "input" ? "Accepted links" : "Links in scan"),
     tile(g.ERROR, "Errors", g.ERROR ? "err" : ""), tile(g.WARNING, "Warnings", g.WARNING ? "warn" : ""),
-    tile(r.ok ? "Valid" : "-", "SPDX 2.3 schema", r.ok ? "ok" : ""));
+    tile(r.ok ? "Valid" : r.failed_stage === "schema" ? "Failed" : "Not run", "SPDX 2.3 schema", r.ok ? "ok" : r.failed_stage === "schema" ? "err" : ""));
 
+  renderActions(r);
+  $("#btn-gaps").replaceChildren("Gap report", ...(r.diagnostics.length ? [h("span", { class: "count" }, String(r.diagnostics.length))] : []));
   renderPackages(r.document);
   renderRelationships(r.document);
   renderGaps(r.diagnostics);
@@ -625,6 +730,7 @@ function renderPackages(doc) {
     (contains[r.spdxElementId] ||= []).push(filesById[r.relatedSpdxElement]);
 
   box.append(licenseOverview(doc), h("div", { class: "section-label" }, `${plural(doc.packages.length, "package")} · select one to expand`));
+  if (doc.packages.length > 5) box.append(packageSearch(box, doc.packages.length));
   doc.packages.forEach((p, idx) => {
     const files = contains[p.SPDXID] || [];
     const vc = p.packageVerificationCode ? p.packageVerificationCode.packageVerificationCodeValue : null;
@@ -643,29 +749,70 @@ function renderPackages(doc) {
         : h("div", { class: "muted" }, "No files listed for this package."));
     const attrs = { class: "pkg" }; if (idx === 0) attrs.open = "";
     box.append(h("details", attrs,
-      h("summary", {}, h("span", {}, h("span", { class: "name" }, p.name + " "), h("span", { class: "meta" }, p.versionInfo ? "v" + p.versionInfo : "version not given")),
+      h("summary", {}, h("span", {}, icon("next"), h("span", { class: "name" }, p.name + " "), h("span", { class: "meta" }, p.versionInfo ? "v" + p.versionInfo : "version not given")),
         h("span", { class: "meta" }, `${plural(files.length, "file")}  `, h("span", { class: "lic" + (NA.has(p.licenseDeclared) ? " na" : "") }, p.licenseDeclared))), body));
   });
+}
+
+// search by package name, version or declared license (only shown for longer lists)
+function packageSearch(box, total) {
+  const none = h("p", { class: "muted hidden" }, "No packages match. Try a different name or license.");
+  const input = h("input", { class: "find", type: "search", placeholder: "Search by name or license", "aria-label": "Search packages",
+    oninput: () => {
+      const want = input.value.trim().toLowerCase();
+      let shown = 0;
+      box.querySelectorAll(".pkg").forEach((p) => {
+        const hit = p.querySelector("summary").textContent.toLowerCase().includes(want);
+        p.classList.toggle("hidden", !hit);
+        shown += hit;
+      });
+      none.classList.toggle("hidden", shown > 0);
+      announce(`Showing ${shown} of ${plural(total, "package")}`);
+    } });
+  return h("div", {}, input, none);
 }
 
 // license breakdown donut (SVG)
 // every colour has at least 3:1 contrast on the dark card
 const PALETTE = ["#8FCB9B", "#E6DFB8", "#4FA07A", "#D9A77A", "#7FB8C4", "#B8D1A8", "#C98F8F", "#A9A3D6"];
 const UNKNOWN = "#7D8A78";
-const colourOf = (lic, i) => (NA.has(lic) ? UNKNOWN : PALETTE[i % PALETTE.length]);
+const NONE_COLOUR = "#D5DBCF", OTHER_COLOUR = "#5F8F8F", MAX_LICENSES = PALETTE.length;
+// [license, package count, colour], biggest first. Extra licenses are added together so no colour repeats.
+function licenseGroups(packages) {
+  const counts = new Map();
+  for (const p of packages) counts.set(p.licenseDeclared, (counts.get(p.licenseDeclared) || 0) + 1);
+  const sorted = [...counts].sort((a, b) => b[1] - a[1]);
+  const named = sorted.filter(([lic]) => !NA.has(lic)), kept = named.length > MAX_LICENSES ? named.slice(0, MAX_LICENSES - 1) : named;
+  const rest = named.slice(kept.length);
+  const groups = kept.map(([lic, n], i) => [lic, n, PALETTE[i]]);
+  if (rest.length) groups.push([`${rest.length} other licenses`, rest.reduce((sum, [, n]) => sum + n, 0), OTHER_COLOUR]);
+  for (const [lic, n] of sorted) if (NA.has(lic)) groups.push([lic, n, lic === "NONE" ? NONE_COLOUR : UNKNOWN]);
+  return groups;
+}
+
+// How many packages have a known value for each detail. NONE counts: it means "checked, there isn't one".
+const DETAILS = [["Version", "versionInfo"], ["Supplier", "supplier"], ["Download location", "downloadLocation"],
+  ["License declared", "licenseDeclared"], ["License concluded", "licenseConcluded"], ["Copyright", "copyrightText"]];
+function knownDetails(packages) {
+  return h("div", { class: "known" }, h("div", { class: "section-label" }, "Package details known"),
+    DETAILS.map(([label, key]) => {
+      const n = packages.filter((p) => p[key] && p[key] !== "NOASSERTION").length;
+      return h("div", { class: "fact" }, h("span", {}, label),
+        h("span", { class: "track", "aria-hidden": "true" }, h("i", { style: `width:${(n / packages.length) * 100}%` })),
+        h("span", { class: "n" }, `${n} of ${packages.length}`));
+    }));
+}
 function svg(tag, attrs = {}) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
 function licenseOverview(doc) {
-  const counts = {};
-  doc.packages.forEach((p) => (counts[p.licenseDeclared] = (counts[p.licenseDeclared] || 0) + 1));
-  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const entries = licenseGroups(doc.packages);
   const total = doc.packages.length, R = 54, C = 2 * Math.PI * R;
   const chart = svg("svg", { viewBox: "0 0 140 140", width: "180", height: "180", class: "donut", role: "img",
     "aria-label": "Licenses declared: " + entries.map(([lic, n]) => `${lic} ${n} of ${total}`).join(", ") });
   chart.append(svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: "#eef0e8", "stroke-width": 18 }));
   let offset = 0;
-  entries.forEach(([lic, n], i) => {
+  entries.forEach(([, n, colour]) => {
     const len = (n / total) * C, gap = entries.length > 1 ? Math.min(2, len / 2) : 0;
-    const c = svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: colourOf(lic, i),
+    const c = svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: colour,
       "stroke-width": 18, "stroke-dasharray": `0 ${C}`, "stroke-dashoffset": -offset, transform: "rotate(-90 70 70)" });
     requestAnimationFrame(() => requestAnimationFrame(() => c.setAttribute("stroke-dasharray", entries.length > 1 ? `${len - gap} ${C - len + gap}` : "none")));
     chart.append(c); offset += len;
@@ -674,9 +821,9 @@ function licenseOverview(doc) {
   const t2 = svg("text", { x: 70, y: 86, "text-anchor": "middle", "font-size": 10, fill: "#6B7F67" }); t2.textContent = total === 1 ? "package" : "packages";
   chart.append(t1, t2);
   const legend = h("div", { class: "legend" }, h("div", { class: "section-label" }, "Licenses declared"),
-    entries.map(([lic, n], i) => h("div", {}, h("i", { style: `background:${colourOf(lic, i)}` }),
+    entries.map(([lic, n, colour]) => h("div", {}, h("i", { style: `background:${colour}` }),
       h("b", {}, lic), h("span", { class: "muted" }, `${plural(n, "package")} · ${Math.round((n / total) * 100)}%`))));
-  return h("div", { class: "overview" }, chart, legend);
+  return h("div", { class: "overview" }, chart, legend, knownDetails(doc.packages));
 }
 
 function renderRelationships(doc) {
@@ -693,21 +840,25 @@ function renderRelationships(doc) {
   doc.relationships.filter((r) => r.relationshipType === "DEPENDS_ON")
     .forEach((r) => (deps[r.spdxElementId] ||= []).push(r.relatedSpdxElement));
   const pkgById = Object.fromEntries(doc.packages.map((p) => [p.SPDXID, p]));
-  const node = (id, seen) => {
+  // A package shared by many others is opened once, so the tree can't grow out of control.
+  const opened = new Set();
+  const node = (id) => {
+    const kids = deps[id] || [], again = kids.length > 0 && opened.has(id);
+    opened.add(id);
     const p = pkgById[id];
     const li = h("li", {}, h("span", { class: "node" }, h("b", {}, p ? p.name : id), h("small", {}, p && p.versionInfo ? "v" + p.versionInfo : ""),
-      p ? h("span", { class: "lic" + (NA.has(p.licenseDeclared) ? " na" : "") }, p.licenseDeclared) : ""));
-    const kids = (deps[id] || []).filter((k) => !seen.has(k));
-    if (kids.length) li.append(h("ul", {}, kids.map((k) => node(k, new Set([...seen, k])))));
+      p ? h("span", { class: "lic" + (NA.has(p.licenseDeclared) ? " na" : "") }, p.licenseDeclared) : "",
+      again ? h("small", { class: "again" }, "opened above") : ""));
+    if (kids.length && !again) li.append(h("ul", {}, kids.map(node)));
     return li;
   };
   const roots = doc.relationships.filter((r) => r.relationshipType === "DESCRIBES").map((r) => r.relatedSpdxElement);
   box.append(h("div", { class: "section-label" }, "Dependency tree"),
     h("ul", { class: "tree" }, h("li", {}, h("span", { class: "node root" }, h("b", {}, "SPDX document"), h("small", {}, doc.name)),
-      h("ul", {}, roots.map((id) => node(id, new Set([id])))))),
-    h("div", { class: "section-label" }, "All relationships"),
-    h("p", { class: "muted" }, "Read each row as a sentence: A — relationship → B."),
-    dataTable(["A", "Relationship", "B"], rels.map((r) => [names[r.spdxElementId] || r.spdxElementId,
+      h("ul", {}, roots.map(node)))),
+    h("div", { class: "section-label" }, `All ${plural(rels.length, "relationship")} in the SPDX file`),
+    h("p", { class: "note" }, "Along with links from the scan, the tool adds DESCRIBES, from the document to its top-level packages, and CONTAINS, from each package to its files."),
+    dataTable(["From", "Relationship", "To"], rels.map((r) => [names[r.spdxElementId] || r.spdxElementId,
       h("code", {}, r.relationshipType), names[r.relatedSpdxElement] || r.relatedSpdxElement])));
 }
 
@@ -722,6 +873,8 @@ function renderGaps(diags) {
     box.replaceChildren(
       h("div", { class: "filters" }, btn("ALL", `All (${diags.length})`), btn("ERROR", `Errors (${counts("ERROR")})`),
         btn("WARNING", `Warnings (${counts("WARNING")})`), btn("INFO", `Info (${counts("INFO")})`)),
+      diags.some((d) => /\[\d+\]/.test(d.location))
+        ? h("p", { class: "note" }, "Counting starts at 0: packages[0] is the first package, and files[0] is the first file.") : "",
       rows.length ? dataTable(["Severity", "Where", "Field", "Message"],
         rows.map((d) => [h("span", { class: "chip " + d.severity }, d.severity), mono(d.location), mono(d.field), d.message]))
         : h("p", { class: "muted" }, diags.length ? "Nothing in this category." : "No gaps: every field was present in the scan."));
@@ -734,18 +887,41 @@ function renderJson(r) {
   const box = $("#tab-json");
   box.replaceChildren();
   if (!r.spdx_text) return;
-  const name = r.input.replace(/\.(json|csv)$/i, "") + ".spdx.json";
-  const download = () => {
-    const a = h("a", { href: URL.createObjectURL(new Blob([r.spdx_text], { type: "application/json" })), download: name });
-    document.body.append(a); a.click(); a.remove();
+  const label = h("span", {}, "Copy JSON");
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(r.spdx_text); label.textContent = "Copied"; }
+    catch { label.textContent = "Couldn't copy. Use Download instead."; }
+    announce(label.textContent);
+    setTimeout(() => (label.textContent = "Copy JSON"), 2500);
   };
-  const copy = async (e) => { await navigator.clipboard.writeText(r.spdx_text); e.target.textContent = "Copied ✔"; };
-  box.append(h("div", { class: "row" }, h("button", { class: "primary", onclick: download }, "⬇ Download " + name),
-    h("button", { onclick: copy }, "Copy JSON")), h("pre", {}, r.spdx_text));
+  box.append(h("div", { class: "row" }, h("button", { type: "button", onclick: copy }, icon("copy"), " ", label)),
+    h("pre", { tabindex: "0", "aria-label": "SPDX JSON" }, colourJson(r.spdx_text)));
+}
+
+// Colours keys, values and NOASSERTION. Very long files stay plain so the page stays fast.
+function colourJson(text) {
+  if (text.length > 150000) return text;
+  const out = [], re = /("(?:\\.|[^"\\])*")(\s*:)?|-?\b\d[\d.eE+-]*|\b(?:true|false|null)\b/g;
+  let at = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > at) out.push(text.slice(at, m.index));
+    const part = m[1] || m[0];
+    const kind = !m[1] ? "jn" : m[2] ? "jk" : NA.has(part.slice(1, -1)) ? "ju" : "js";
+    out.push(h("span", { class: kind }, part), m[2] || "");
+    at = m.index + m[0].length;
+  }
+  out.push(text.slice(at));
+  return out;
 }
 
 // ---------------------------------------------------------------- speed test
+let speedRunning = false;
 async function runSpeedTest() {
+  if (speedRunning) return;
+  speedRunning = true;
+  $("#speedBtn").classList.add("busy");
+  $("#speedBtn").setAttribute("aria-disabled", "true");
+  announce("Speed test running");
   const card = $("#speedCard"), out = $("#speed");
   card.classList.remove("hidden");
   out.replaceChildren(h("span", { class: "spinner" }, "Generating 50 packages and 1,000 files, then running the full pipeline…"));
@@ -754,7 +930,7 @@ async function runSpeedTest() {
     const s = await post("/api/speed-test", {});
     const pct = Math.max(1, Math.min(100, (s.total / s.target) * 100));
     out.replaceChildren(
-      h("div", { class: "banner " + (s.passed ? "ok" : "err") }, h("div", { class: "icon" }, s.passed ? "✔" : "✖"),
+      h("div", { class: "banner " + (s.passed ? "ok" : "err") }, h("div", { class: "icon" }, icon(s.passed ? "check" : "error")),
         h("div", {}, h("h3", {}, `${s.files.toLocaleString()} files and ${s.packages} packages in ${s.total.toFixed(3)} s`),
           h("p", {}, `PRD target: under ${s.target.toFixed(1)} s. ${s.passed ? "PASS, about " + Math.round(s.target / s.total) + "× faster than needed." : "FAIL"}`))),
       h("div", { class: "bar" }, h("div", { style: `width:${pct}%` })),
@@ -762,6 +938,11 @@ async function runSpeedTest() {
       dataTable(["Step", "Time"], Object.entries(s.steps).map(([k, v]) => [k, mono(v.toFixed(3) + " s")])));
     announce(`Speed test finished: ${s.total.toFixed(3)} seconds`);
   } catch (err) { out.replaceChildren(h("p", {}, "Speed test failed: " + err.message)); announce("Speed test failed. " + err.message); }
+  finally {
+    speedRunning = false;
+    $("#speedBtn").classList.remove("busy");
+    $("#speedBtn").removeAttribute("aria-disabled");
+  }
 }
 
 // hero: count-up stats + animated pipeline steps

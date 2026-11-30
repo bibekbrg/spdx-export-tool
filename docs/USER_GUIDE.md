@@ -99,7 +99,7 @@ spdx-export-web                 # opens http://127.0.0.1:8000
 spdx-export-web --port 8010     # if 8000 is busy
 ```
 
-On Windows, double-click `web.bat`. Drop in a `.json` or `.csv` scan (or click a sample) to see the result banner, the package tree with files and licenses, relationships, the gap report with filters, and the SPDX JSON with a download button. The page also runs the 1,000-file speed test. By default it only listens on your own computer (127.0.0.1); uploads are limited to 20 MB.
+On Windows, double-click `web.bat`. Drop in a `.json` or `.csv` scan (or click a sample) to see the result banner, the package tree with files and licenses, relationships, the gap report with filters, and the SPDX JSON. Buttons under the result download the SPDX file and the gap report. If you don't have a scan file, open **No scan file? Start from a template** to get a JSON or CSV template. Results with more than 5 packages also have a search box. The page also runs the 1,000-file speed test. By default it only listens on your own computer (127.0.0.1); uploads are limited to 20 MB.
 
 **Privacy:** when you run it yourself, files stay on your computer. On a hosted copy, files are sent to that server to be converted, and the tool deletes its temporary copy afterwards. Don't upload private or confidential files to a hosted copy.
 

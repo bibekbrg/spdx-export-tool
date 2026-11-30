@@ -10,7 +10,7 @@ It maps scan results (packages, files, licenses, checksums, relationships) into 
 
 ## Status
 
-✅ **All 4 weeks of must-haves done.** 82 tests passing · 90% coverage · 1,000 files in ~0.15 s · 100% schema-valid output.
+✅ **All 4 weeks of must-haves done.** 87 tests passing · 90% coverage · 1,000 files in ~0.15 s · 100% schema-valid output.
 
 | Week | Focus | Status |
 |---|---|---|

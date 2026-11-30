@@ -18,7 +18,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
           pip install -e .
       - name: Run tests with coverage
         run: |
@@ -26,3 +26,5 @@ jobs:
           coverage report --fail-under=85
       - name: Run the CLI on the sample
         run: spdx-export -i samples/valid_scan.json -o bom.spdx.json
+      - name: Check the result with spdx-tools
+        run: pyspdxtools -i bom.spdx.json

@@ -1,0 +1,2 @@
+-r requirements.txt
+spdx-tools>=0.8.5,<0.9

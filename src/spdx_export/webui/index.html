@@ -1,337 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPDX Export Tool</title>
 <meta name="description" content="Turn JSON or CSV scan results into a validated SPDX 2.3 SBOM. Missing data is marked, never made up.">
-<meta name="theme-color" content="#08110c">
+<meta name="theme-color" content="#000000">
 <meta property="og:title" content="SPDX Export Tool">
 <meta property="og:description" content="Turn JSON or CSV scan results into a validated SPDX 2.3 SBOM. Missing data is marked, never made up.">
 <meta property="og:type" content="website">
-<style>
-  :root { --brand: #000000; --brand-2: #333333; --ok: #000000; --ok-bg: #ffffff; --warn: #000000; --warn-bg: #eeeeee; --err: #ffffff; --err-bg: #000000; --info: #000000; --info-bg: #ffffff; --mono: Consolas, "Cascadia Mono", monospace; }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  header h1 { margin: 0; font-size: 24px; letter-spacing: .2px; }
-  header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
-  header .tag { display: inline-block; margin-left: 10px; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.18); vertical-align: middle; }
-  main { max-width: 1180px; margin: 0 auto; padding: 22px 24px 60px; display: grid; gap: 18px; }
-  .muted { font-size: 13px; }
-  /* input */
-  .input-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
-  .drop { border: 2px dashed #b8c3da; text-align: center; cursor: pointer; }
-  .drop strong { display: block; margin-bottom: 4px; }
-  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  button { font: inherit; border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-  /* result */
-  .banner { display: flex; gap: 14px; align-items: center; }
-  .banner .icon { font-size: 26px; line-height: 1; }
-  .banner h3 { margin: 0; } .banner p { margin: 3px 0 0; }
-  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
-  .tile { border: 1px solid var(--line); }
-  .tile b { display: block; }
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 16px 0 14px; }
-  .tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; }
-  .tabs button.active { font-weight: 600; }
-  .tabs button:disabled { opacity: .4; cursor: default; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  code, .mono { font-family: var(--mono); font-size: 12px; }
-  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
-  .na { padding: 0 5px; border-radius: 4px; }
-  .pkg { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
-  .pkg summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-  .pkg summary::-webkit-details-marker { display: none; }
-  .pkg summary .name { font-weight: 600; }
-  .pkg summary .meta { font-size: 12px; }
-  .pkg .body { padding: 0 14px 12px; }
-  .kv { display: grid; margin: 4px 0 10px; }
-  .filters { display: flex; gap: 6px; margin-bottom: 10px; }
-  .filters button { padding: 4px 10px; font-size: 12px; }
-  pre { padding: 14px; border-radius: 10px; max-height: 480px; overflow: auto; font-family: var(--mono); font-size: 12px; margin: 0; }
-  .row { display: flex; gap: 8px; margin-bottom: 10px; }
-  .bar { height: 12px; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
-  .bar div { height: 100%; }
-  .why { display: grid; }
-  .why div { border-left: 3px solid var(--brand-2); }
-  .why b { display: block; }
-  .hidden { display: none !important; }
-  .spinner { color: var(--muted); font-size: 14px; }
-  /* black & white details */
-  .tile.err { border-width: 2px; }
-  .chip.WARNING { border: 1px solid #000; }
-  .chip.INFO { border: 1px dashed #999; }
-  .na { font-style: italic; }
-  /* ---------- v2 layout polish ---------- */
-  body { font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  header { padding: 0; }
-  .nav { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-  .logo { font-weight: 800; letter-spacing: -.3px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
-  .logo .mark { width: 26px; height: 26px; border: 2px solid #fff; border-radius: 6px; display: grid; place-items: center; font-size: 13px; }
-  .nav a { text-decoration: none; font-size: 13px; border: 1px solid #555; padding: 6px 12px; border-radius: 999px; }
-  .hero { max-width: 1180px; margin: 0 auto; padding: 34px 24px 40px; }
-  .hero h1 { line-height: 1.1; margin: 0; }
-  .hero p { margin: 12px 0 0; line-height: 1.5; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid #333; border-radius: 12px; overflow: hidden; }
-  .steps div { border-right: 1px solid #333; font-size: 13px; }
-  .steps div:last-child { border-right: none; }
-  .steps b { display: block; font-size: 14px; margin-bottom: 2px; }
-  .steps span { display: inline-block; width: 20px; height: 20px; border: 1px solid #fff; border-radius: 50%; text-align: center; line-height: 18px; font-size: 11px; margin-right: 6px; }
-  .card { border-radius: 14px; padding: 22px 24px; }
-  h2 { font-weight: 700; }
-  .drop { padding: 40px 20px; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; }
-  .drop .ico { font-size: 30px; line-height: 1; margin-bottom: 10px; }
-  .drop strong { font-size: 17px; }
-  .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .sample { text-align: left; padding: 12px 14px; border-radius: 10px; display: block; width: 100%; }
-  .sample b { font-size: 14px; margin-bottom: 2px; }
-  .sample small { line-height: 1.35; display: block; }
-  .sample.speed { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
-  .tile { padding: 14px; border-radius: 12px; } .tile b { font-size: 28px; letter-spacing: -.5px; }
-  .banner { padding: 16px 20px; border-radius: 12px; }
-  .tabs button { font-size: 14px; }
-  footer { max-width: 1180px; margin: 0 auto; padding: 10px 24px 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; }
-  /* ---------- green palette: #0F1F17 #1E3A2E #3E5A3F #6B7F67 #C7CBB8 #3D4337 ---------- */
-  header { color: #eef0e8; }
-  .steps b, .steps span { color: #eef0e8; } .steps span { border-color: #C7CBB8; }
-  .nav a { border-color: #3E5A3F; color: #eef0e8; } .nav a:hover { border-color: #C7CBB8; background: #1E3A2E; }
-  .logo .mark { border-color: #C7CBB8; color: #C7CBB8; }
-  .card { border-color: #C7CBB8; }
-  .sample:hover small { color: #C7CBB8; }
-  .banner.ok { border: 2px solid #3E5A3F; }
-  .banner.warn { border: 2px dashed #6B7F67; }
-  .banner.err { border: 2px solid #0F1F17; }
-  .na { border-color: #6B7F67; }
-  /* ---------- v3: stats, animations, charts, tree ---------- */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .stat { border: 1px solid #3E5A3F; border-radius: 12px; }
-  .stat b { display: block; letter-spacing: -1px; color: #eef0e8; font-variant-numeric: tabular-nums; }
-  .stat span { font-size: 12px; color: #C7CBB8; }
-  .steps div { position: relative; }
-  .steps div.active span { background: #C7CBB8; color: #0F1F17; }
-  .steps div::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: #C7CBB8; transition: width 1.1s linear; }
-  .steps div.active::after { width: 100%; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
-  .card, .hero h1, .hero p, .steps, .stats { animation: fadeUp .6s ease both; }
-  .hero p { animation-delay: .08s; } .steps { animation-delay: .16s; } .stats { animation-delay: .24s; }
-  .reveal { animation: fadeUp .45s ease both; }
-  .tile { animation: pop .35s ease both; } .tile:nth-child(2) { animation-delay:.04s; } .tile:nth-child(3) { animation-delay:.08s; }
-  .tile:nth-child(4) { animation-delay:.12s; } .tile:nth-child(5) { animation-delay:.16s; } .tile:nth-child(6) { animation-delay:.2s; }
-  .sample, button { transition: background .2s, color .2s, border-color .2s, transform .12s, box-shadow .2s; }
-  .sample:hover { transform: translateY(-2px); }
-  button:active { transform: scale(.98); }
-  .drop { transition: border-color .2s, background .2s, transform .2s; }
-  .loader { display: flex; gap: 10px; align-items: center; font-size: 14px; }
-  .loader i { width: 18px; height: 18px; border: 2px solid #C7CBB8; border-radius: 50%; animation: spin .7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .pkg { transition: box-shadow .2s, border-color .2s; }
-  .pkg summary .name { font-size: 16px; }
-  .lic { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; letter-spacing: .3px; }
-  .lic.na { font-style: normal; }
-  .overview { display: grid; margin-bottom: 16px; border: 1px solid #C7CBB8; border-radius: 12px; }
-  .legend { display: grid; gap: 6px; font-size: 13px; }
-  .legend div { display: flex; align-items: center; gap: 8px; }
-  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-  .donut circle { transition: stroke-dasharray .8s ease; }
-  .tree { list-style: none; padding-left: 0; margin: 0 0 16px; font-size: 14px; }
-  .tree ul { list-style: none; padding-left: 22px; margin: 4px 0; border-left: 1px dashed #6B7F67; }
-  .tree li { margin: 4px 0; position: relative; }
-  .tree ul > li::before { content: ""; position: absolute; left: -22px; top: 12px; width: 16px; border-top: 1px dashed #6B7F67; }
-  .node { display: inline-flex; gap: 8px; align-items: center; border: 1px solid #C7CBB8; padding: 5px 10px; border-radius: 8px; }
-  .node.root { border-color: #0F1F17; }
-  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } .overview { grid-template-columns: 1fr; } }
-  /* ================= v4: dark "React Bits" style ================= */
-  :root { --bg: #08110c; --card: rgba(19,36,27,.72); --ink: #e8ecdf; --muted: #9aa894; --line: rgba(199,203,184,.14); }
-  html { background: #08110c; }
-  body { background: #08110c; color: #e8ecdf; }
-  header { position: relative; overflow: hidden; background: #08110c; border-bottom: 1px solid var(--line); }
-  #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-  .aurora { position: absolute; inset: -30%; z-index: 0; pointer-events: none; animation: aurora 16s ease-in-out infinite alternate; }
-  @keyframes aurora { 0% { transform: translate(0,0) rotate(0deg) scale(1); } 50% { transform: translate(4%,-3%) rotate(8deg) scale(1.08); } 100% { transform: translate(-4%,3%) rotate(-6deg) scale(1); } }
-  .grid-dots { position: absolute; inset: 0; z-index: 0; opacity: .35; pointer-events: none; background-image: radial-gradient(rgba(199,203,184,.35) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
-  .nav, .hero { position: relative; z-index: 1; }
-  .hero h1 .w { display: inline-block; opacity: 0; transform: translateY(10px); animation: blurIn .7s ease forwards; }
-  @keyframes blurIn { to { filter: blur(0); opacity: 1; transform: none; } }
-  .shiny { background: linear-gradient(110deg, #C7CBB8 35%, #ffffff 50%, #C7CBB8 65%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4s linear infinite; }
-  @keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-  .hero p { color: #b7c0ae; opacity: 1; font-size: 17px; }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { font-weight: 600; padding: 12px 20px; border-radius: 12px; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; font-size: 15px; }
-  .btn.light { background: #e8ecdf; color: #0F1F17; } .btn.light:hover { background: #fff; transform: translateY(-1px); }
-  .btn.ghost { border: 1px solid var(--line); color: #e8ecdf; background: rgba(15,31,23,.5); } .btn.ghost:hover { border-color: #C7CBB8; }
-  .steps { border-color: var(--line); }
-  .steps div { border-color: var(--line); color: #9aa894; transition: background .8s ease, color .8s ease; }
-  .steps div::after { display: none; }
-  .steps div.active { background: rgba(62,90,63,.28); color: #dfe6d6; }
-  .steps div span { transition: background .8s ease, color .8s ease; }
-  .stat { border-color: var(--line); }
-  main { margin-top: 24px; }
-  .card { border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.25); position: relative; overflow: hidden; }
-  .spot { position: relative; overflow: hidden; }
-  .spot::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(199,203,184,.10), transparent 45%); }
-  .spot:hover::before { opacity: 1; }
-  .muted { color: var(--muted); }
-  .drop { background: rgba(8,17,12,.5); border-color: rgba(199,203,184,.3); color: #e8ecdf; }
-  .drop:hover { background: rgba(62,90,63,.18); border-color: #C7CBB8; }
-  button { background: rgba(8,17,12,.5); border-color: var(--line); color: #e8ecdf; }
-  button:hover { border-color: #C7CBB8; color: #fff; }
-  .sample small { color: #9aa894; }
-  .sample:hover { background: rgba(62,90,63,.35); color: #fff; border-color: #6B7F67; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-  .banner.ok { background: rgba(62,90,63,.22); color: #dfe8d6; border-color: #6B7F67; }
-  .banner.warn { background: rgba(199,203,184,.07); color: #e8ecdf; border-color: #9aa894; }
-  .banner.err { background: rgba(120,40,30,.22); color: #f2d6cf; border-color: #a5584a; }
-  .tile { background: rgba(8,17,12,.5); border-color: var(--line); } .tile b { color: #e8ecdf; } .tile.ok b { color: #b8d1a8; }
-  .tile.err { border-color: #a5584a; } .tile.err b { color: #f2b8aa; }
-  .tile.warn { border-color: #9aa894; border-style: dashed; } .tile.warn b { color: #e6dfb8; }
-  .tile span { color: #9aa894; }
-  .tabs { border-color: var(--line); } .tabs button { background: none; color: #9aa894; }
-  .tabs button.active { color: #e8ecdf; border-bottom-color: #C7CBB8; }
-  td, th { border-color: rgba(199,203,184,.1); } td { color: #dde3d3; }
-  .pkg { background: rgba(8,17,12,.45); border-color: var(--line); } .pkg:hover { border-color: #6B7F67; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
-  .pkg summary .meta, .kv div:nth-child(odd) { color: #9aa894; }
-  .lic { background: #3E5A3F; color: #eef0e8; } .lic.na, .na { background: rgba(199,203,184,.08); color: #C7CBB8; border: 1px dashed #6B7F67; }
-  .overview { background: rgba(8,17,12,.45); border-color: var(--line); }
-  .donut text { fill: #e8ecdf; } .donut circle:first-child { stroke: rgba(199,203,184,.1); }
-  .node { background: rgba(8,17,12,.6); border-color: var(--line); color: #e8ecdf; } .node small { color: #9aa894; }
-  .node.root { background: #C7CBB8; color: #0F1F17; } .node.root small { color: #3E5A3F; }
-  .tree ul, .tree ul > li::before { border-color: #3E5A3F; }
-  .chip.ERROR { background: #a5584a; color: #fff; } .chip.WARNING { background: none; color: #e8ecdf; border-color: #9aa894; }
-  .chip.INFO { background: none; color: #9aa894; border-color: #3E5A3F; }
-  .filters button.active { background: #C7CBB8; color: #0F1F17; border-color: #C7CBB8; }
-  button.primary { background: #C7CBB8; color: #0F1F17; border-color: #C7CBB8; } button.primary:hover { background: #fff; color: #0F1F17; }
-  pre { background: #050b08; color: #C7CBB8; border: 1px solid var(--line); }
-  .bar { background: rgba(199,203,184,.1); } .bar div { background: linear-gradient(90deg, #3E5A3F, #C7CBB8); }
-  .why div { border-left-color: #6B7F67; color: #b7c0ae; } .why b { color: #e8ecdf; }
-  .loader { color: #C7CBB8; } .loader i { border-color: rgba(199,203,184,.2); border-top-color: #C7CBB8; }
-  footer, footer a { color: #8fa088; }
-  @media (max-width: 860px) { .hero h1 { font-size: 34px; letter-spacing: -1px; } }
-  /* ---- performance: no live blur filters, no glass blur, GPU-friendly animation ---- */
-  .aurora { filter: none; opacity: .45; will-change: transform; animation-duration: 24s; background: radial-gradient(40% 35% at 25% 30%, rgba(62,90,63,.9), transparent 70%), radial-gradient(35% 30% at 72% 22%, rgba(30,58,46,.9), transparent 70%),
-                radial-gradient(35% 35% at 55% 78%, rgba(107,127,103,.55), transparent 70%); }
-  .card, .steps, .stat { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .card { background: #0f1d16; } .steps, .stat { background: rgba(8,17,12,.72); }
-  .hero h1 .w { filter: none; animation-name: fadeWord; }
-  @keyframes fadeWord { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .aurora, .shiny, .hero h1 .w { animation: none; filter: none; opacity: 1; transform: none; } }
-  @media (max-width: 860px) { .input-grid, .why, .steps, .sample-grid { grid-template-columns: 1fr; } .steps div { border-right: none; border-bottom: 1px solid #333; } .tiles { grid-template-columns: repeat(3, 1fr); } .hero h1 { font-size: 30px; } }
-  /* ---------- v5: compact top, phone layout, keyboard focus, calm motion ---------- */
-  @font-face { font-family: "Inter"; src: url("/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  ::selection { background: #C7CBB8; color: #0F1F17; }
-  :focus-visible { outline: 3px solid #C7CBB8; outline-offset: 3px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  main, main > *, .input-grid > *, .overview > *, .banner > div { min-width: 0; }
-  .banner .icon, .legend i { flex: none; }
-  .why code { white-space: nowrap; }
-  .hero { padding-top: 20px; padding-bottom: 26px; }
-  .hero h1 { font-size: clamp(32px, 3.9vw, 46px); letter-spacing: -.035em; max-width: none; text-wrap: balance; }
-  .hero p { max-width: 70ch; margin-top: 10px; text-wrap: pretty; }
-  .cta { margin-top: 18px; }
-  .steps { margin-top: 20px; } .steps div { padding: 10px 14px; } .steps small { font-size: 13px; }
-  .stats { margin-top: 10px; gap: 10px; }
-  .stat { padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
-  .stat b { font-size: 22px; white-space: nowrap; } .stat span { line-height: 1.35; }
-  .nav a { white-space: nowrap; }
-  footer a { display: inline-block; padding: 15px 0; margin: -15px 0; }
-  .drop { width: 100%; height: 100%; align-items: center; min-height: 210px; }
-  .privacy { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: #b7c0ae; max-width: 75ch; }
-  #inputName { text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
-  .banner p, td, .kv div, .legend b, .pkg .name, .lic, .node, .row button { overflow-wrap: anywhere; }
-  .kv { grid-template-columns: 170px minmax(0, 1fr); }
-  .tile b { font-variant-numeric: tabular-nums; }
-  .filters, .row, .pkg summary, .node { flex-wrap: wrap; }
-  @media (max-width: 860px) { .drop { min-height: 170px; } }
-  @media (max-width: 640px) {
-    .nav { padding: 10px 16px; } .hero { padding: 10px 16px 18px; } .hero h1 { font-size: 30px; } .hero p { font-size: 16px; }
-    .nav a, .filters button, .row button, .tabs button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
-    .steps div { padding: 8px 2px; text-align: center; border-bottom: none; border-right: 1px solid var(--line); }
-    .steps b { font-size: 12px; margin: 0; } .steps span { display: block; margin: 0 auto 4px; } .steps small { display: none; }
-    .stat { padding: 8px 10px; display: block; } .stat b { font-size: 18px; } .stat span { display: block; }
-    main { padding: 0 16px 40px; margin-top: 16px; } .card { padding: 16px; } .drop { padding: 20px 12px; min-height: 150px; }
-    .tiles { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; } .tile { padding: 10px; } .tile b { font-size: 22px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; }
-    .tabs button { padding: 8px 6px; }
-    .kv { grid-template-columns: minmax(96px, 36%) minmax(0, 1fr); gap: 8px 10px; }
-    .tree ul { padding-left: 16px; } .tree ul > li::before { left: -16px; width: 12px; }
-    footer { padding: 10px 16px 32px; }
-    /* each table row becomes a labelled block, so nothing is cut off */
-    .data, .data tbody, .data tr, .data td { display: block; }
-    .data thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .data tr { padding: 10px 0; border-bottom: 1px solid rgba(199,203,184,.18); }
-    .data td { display: grid; grid-template-columns: minmax(84px, 32%) minmax(0, 1fr); gap: 10px; padding: 4px 0; border: 0; font-size: 14px; }
-    .data td::before { content: attr(data-label); color: #8fa088; font: 600 12px "Inter", "Segoe UI", sans-serif; }
-    .data td > * { justify-self: start; align-self: start; }
-  }
-  /* ---------- v6: icons, result actions, example, file help, search ---------- */
-  html { scrollbar-color: #3E5A3F #08110c; } pre, .scroll { scrollbar-color: #3E5A3F transparent; }
-  .i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
-  .drop .ico .i { width: 34px; height: 34px; } .banner .icon .i { width: 28px; height: 28px; display: block; }
-  .sample b, .sample > span > b { display: flex; align-items: center; gap: 8px; } .sample b .i { color: #C7CBB8; }
-  .sample.busy { opacity: .65; cursor: progress; }
-  body.dragging .drop { border-color: #C7CBB8; background: rgba(62,90,63,.3); }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .actions:empty { display: none; }
-  .actions button, .help button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 600; border-radius: 10px; overflow-wrap: anywhere; }
-  .tabs .count { margin-left: 7px; padding: 0 7px; border-radius: 999px; background: rgba(199,203,184,.14); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .help { margin-top: 14px; border-top: 1px solid var(--line); }
-  .help summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; margin-top: 6px; }
-  .help summary::-webkit-details-marker { display: none; }
-  .help summary .i { transition: transform .2s cubic-bezier(.16,1,.3,1); } .help[open] summary .i { transform: rotate(90deg); }
-  .help p { margin: 4px 0 12px; max-width: 72ch; font-size: 14px; line-height: 1.55; color: #b7c0ae; }
-  .help-grid, .ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-  .help h3, .ba h3 { font-size: 14px; margin: 0 0 8px; }
-  .help pre { max-height: 260px; margin-bottom: 10px; }
-  .ba { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 24px; }
-  .ba pre { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; height: calc(100% - 28px); }
-  .ba pre mark { background: none; color: #E6DFB8; font-weight: 700; }
-  #speed .bar { margin: 14px 0 6px; } #speed .data { margin-top: 12px; }
-  .lead { margin: 0 0 16px; max-width: 72ch; font-size: 15px; line-height: 1.55; color: #b7c0ae; }
-  .jk { color: #8FCB9B; } .js { color: #dfe6d6; } .jn { color: #D9A77A; } .ju { color: #E6DFB8; font-weight: 700; }
-  .find { width: 100%; max-width: 420px; min-height: 44px; margin: 0 0 12px; padding: 8px 14px; font: inherit; color: #e8ecdf; caret-color: #C7CBB8; background: rgba(8,17,12,.6); border: 1px solid #5d6f5c; border-radius: 10px; }
-  .find::placeholder { color: #9aa894; }
-  .pkg summary .i { color: #9aa894; transition: transform .2s cubic-bezier(.16,1,.3,1); } .pkg[open] summary .i { transform: rotate(90deg); }
-  .pkg summary > span:first-child { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
-  @media (max-width: 860px) { .help-grid, .ba { grid-template-columns: minmax(0, 1fr); gap: 16px; } .ba pre { height: auto; } }
-  @media (max-width: 640px) { .actions button { width: 100%; } .find { max-width: none; font-size: 16px; } }
-  /* ---------- v7: clear headings, medium screens, package details ---------- */
-  h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.015em; text-transform: none; color: #e8ecdf; margin: 0 0 14px; text-wrap: balance; }
-  h2 .mono { font-size: 16px; font-weight: 500; color: #b7c0ae; }
-  .banner h3 { font-size: 18px; } .banner p { font-size: 14px; line-height: 1.5; }
-  .label, .section-label, th { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: #a9b6a1; }
-  .section-label { margin: 18px 0 8px; } .overview .section-label, [role=tabpanel] > .section-label:first-child { margin-top: 0; }
-  .label { line-height: 1; } th { font-size: 13px; } td { font-size: 14px; } .kv { font-size: 14px; gap: 6px 12px; }
-  .sample small, .tile span { font-size: 13px; }
-  .note { margin: 0 0 12px; max-width: 75ch; font-size: 14px; line-height: 1.5; color: #b7c0ae; }
-  .why { grid-template-columns: 1fr 1fr; gap: 20px 40px; }
-  .why div { border: 0; padding: 0; font-size: 15px; line-height: 1.55; max-width: 62ch; } .why b { font-size: 16px; margin-bottom: 4px; }
-  .overview { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; padding: 20px; align-items: start; }
-  .donut { display: block; max-width: 100%; align-self: center; }
-  .legend div:not(.section-label) { flex-wrap: wrap; }
-  .known { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; gap: 8px 12px; font-size: 14px; }
-  .known .fact { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
-  .known .track { height: 8px; border-radius: 4px; background: rgba(199,203,184,.14); overflow: hidden; }
-  .known .track i { display: block; height: 100%; border-radius: 4px; background: #8FCB9B; }
-  .known .section-label { grid-column: 1 / -1; } .known .n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: #b7c0ae; }
-  .tree .again { font-style: italic; }
-  @media (max-width: 1000px) { .overview { grid-template-columns: 180px minmax(0, 1fr); } .known { grid-column: 1 / -1; } }
-  @media (min-width: 641px) and (max-width: 860px) {
-    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } .steps div { border-bottom: 0; border-right: 1px solid var(--line); } .steps div:last-child { border-right: 0; }
-    .sample-grid { grid-template-columns: 1fr 1fr; } .why { grid-template-columns: 1fr 1fr; gap: 20px 28px; }
-  }
-  @media (max-width: 640px) {
-    h2 { font-size: 19px; } .overview { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px; } .donut { margin: 0 auto; }
-    .why { grid-template-columns: minmax(0, 1fr); }
-    .known { grid-template-columns: minmax(0, 1.2fr) minmax(40px, 1fr) auto; gap: 8px; }
-  }
-  @media (pointer: coarse) { .nav a, .tabs button, .filters button, .row button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .hero h1 .w { opacity: 1; transform: none; }
-    .sample:hover, .btn.light:hover, button:active, .drop.over { transform: none; }
-  }
-</style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1F17'/%3E%3Cpath d='M21 11c-1-2-3-3-5-3-3 0-5 1.500-5 4 0 5.500 10 2.500 10 8 0 2.500-2 4-5 4-2.500 0-4.500-1-5.500-3' fill='none' stroke='%23C7CBB8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  // choose the theme before the page is drawn, so it never flashes
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    document.documentElement.classList.add("js");
+  })();
+</script>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232D6BFF'/%3E%3Cpath d='M21 11c-1-2-3-3-5-3-3 0-5 1.500-5 4 0 5.500 10 2.500 10 8 0 2.500-2 4-5 4-2.500 0-4.500-1-5.500-3' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -344,99 +32,142 @@
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/></symbol>
 </svg>
-<header>
-  <div class="aurora" aria-hidden="true"></div>
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <div class="grid-dots" aria-hidden="true"></div>
-  <div class="nav">
-    <div class="logo"><div class="mark">S</div>SPDX Export Tool</div>
-    <a href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">GitHub ↗</a>
+<a class="skip" href="#try">Skip to the tool</a>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <div class="logo"><span class="mark" aria-hidden="true">S</span>SPDX Export Tool</div>
+    <nav class="topnav" aria-label="Main">
+      <a class="wide" href="#how">How it works</a>
+      <a class="narrow-hide" href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">GitHub ↗</a>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light theme">
+        <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+    </nav>
   </div>
-  <div class="hero">
-    <h1 id="headline" data-text="Turn scan results into a valid SPDX 2.3 SBOM.">Turn scan results into a valid SPDX&nbsp;2.3 SBOM.</h1>
-    <p>Upload a scanner's JSON or CSV output. The tool builds a standard Software Bill of Materials, checks it against the official SPDX schema, and never makes up missing data.</p>
-    <div class="cta">
-      <a class="btn light" href="#try">Try it now →</a>
-      <a class="btn ghost" href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">View on GitHub</a>
-    </div>
-    <div class="steps">
-      <div><b><span>1</span>Upload</b><small>JSON or CSV scan file</small></div>
-      <div><b><span>2</span>Convert</b><small>Mapped to SPDX 2.3, unknowns marked</small></div>
-      <div><b><span>3</span>Validate</b><small>Official SPDX schema check</small></div>
-      <div><b><span>4</span>Download</b><small>Ready-to-share SBOM file</small></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b data-count="100" data-suffix="%">100%</b><span>outputs pass the official SPDX 2.3 schema</span></div>
-      <div class="stat"><b data-count="0.15" data-dec="2" data-suffix=" s">0.15 s</b><span>for 1,000 files + 50 packages on our test laptop</span></div>
-      <div class="stat"><b data-count="87">87</b><span>automated tests passing</span></div>
-      <div class="stat"><b data-count="0">0</b><span>values ever guessed or invented</span></div>
-    </div>
-  </div>
+  <span class="progress" id="progress" aria-hidden="true"></span>
 </header>
 
-<noscript><p style="padding:20px 24px;margin:0;font-size:16px">This page needs JavaScript to convert files. Turn it on in your browser, or use the command-line version from GitHub.</p></noscript>
+<noscript><p>This page needs JavaScript to convert files. Turn it on in your browser, or use the command-line version from GitHub.</p></noscript>
 <main>
-  <section class="card spot" id="try">
-    <h2>Choose a scan file</h2>
-    <div class="input-grid">
-      <div>
-        <button type="button" class="drop" id="drop" aria-describedby="privacy">
-          <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-upload"/></svg></span>
-          <strong>Drop a .json or .csv scan file here</strong>
-          <span class="muted">or click to browse · up to 20 MB</span>
-        </button>
-        <input type="file" id="file" accept=".json,.csv" hidden>
+  <section class="hero" id="top">
+    <div class="wrap">
+      <h1 id="headline" data-text="Turn scan results into a valid SPDX 2.3 SBOM.">Turn scan results into a valid SPDX&nbsp;2.3 SBOM.</h1>
+      <p class="lede">Upload a scanner's JSON or CSV output. The tool builds a standard Software Bill of Materials, checks it against the official SPDX schema, and never makes up missing data.</p>
+      <div class="cta">
+        <a class="btn btn-ink" href="#try">Try it now</a>
+        <a class="link" href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">View on GitHub <span class="chev" aria-hidden="true">›</span></a>
       </div>
-      <div>
-        <div class="label">Or try a sample</div>
-        <div class="sample-grid" id="samples"></div>
+
+      <div class="stage">
+        <section class="card preview" id="try">
+          <h2>Choose a scan file</h2>
+          <div class="input-grid">
+            <div>
+              <button type="button" class="drop" id="drop" aria-describedby="privacy">
+                <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-upload"/></svg></span>
+                <strong>Drop a .json or .csv scan file here</strong>
+                <span class="muted">or click to browse · up to 20 MB</span>
+              </button>
+              <input type="file" id="file" accept=".json,.csv" hidden>
+            </div>
+            <div>
+              <div class="label">Or try a sample</div>
+              <div class="sample-grid" id="samples"></div>
+            </div>
+          </div>
+          <p class="privacy" id="privacy">Your file is sent to this website's server to be converted. The tool deletes its temporary copy afterwards. Don't upload private or confidential files.</p>
+          <details class="help" id="help">
+            <summary><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>No scan file? Start from a template</summary>
+            <p>Download a template, replace the example values with your own, then drop it in the box above. Each package needs an ID and a name. Each file needs its package ID, path and SHA1, a 40-character code that identifies the file's contents. The zeros in the template are only a placeholder, so replace them with your file's real SHA1. You can leave other values empty if you don't know them.</p>
+            <div class="help-grid">
+              <div><h3>JSON</h3><pre id="showJson" tabindex="0" aria-label="JSON template"></pre><button type="button" id="getJson"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download JSON template</button></div>
+              <div><h3>CSV, one row for each file</h3><pre id="showCsv" tabindex="0" aria-label="CSV template"></pre><button type="button" id="getCsv"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download CSV template</button></div>
+            </div>
+          </details>
+        </section>
       </div>
     </div>
-    <p class="privacy" id="privacy">Your file is sent to this website's server to be converted. The tool deletes its temporary copy afterwards. Don't upload private or confidential files.</p>
-    <details class="help" id="help">
-      <summary><svg class="i" aria-hidden="true"><use href="#i-next"/></svg>No scan file? Start from a template</summary>
-      <p>Download a template, replace the example values with your own, then drop it in the box above. Each package needs an ID and a name. Each file needs its package ID, path and SHA1, a 40-character code that identifies the file's contents. The zeros in the template are only a placeholder, so replace them with your file's real SHA1. You can leave other values empty if you don't know them.</p>
-      <div class="help-grid">
-        <div><h3>JSON</h3><pre id="showJson" tabindex="0" aria-label="JSON template"></pre><button type="button" id="getJson"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download JSON template</button></div>
-        <div><h3>CSV, one row for each file</h3><pre id="showCsv" tabindex="0" aria-label="CSV template"></pre><button type="button" id="getCsv"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download CSV template</button></div>
-      </div>
-    </details>
   </section>
 
   <p class="sr-only" id="status" role="status" aria-live="polite"></p>
 
-  <section class="card hidden" id="resultCard">
-    <h2>Result: <span id="inputName" class="mono"></span></h2>
-    <div id="banner" class="banner"></div>
-    <div class="actions" id="actions"></div>
-    <div class="tiles" id="tiles"></div>
-    <div class="tabs hidden" id="tabs" role="tablist" aria-label="Result details">
-      <button type="button" role="tab" id="btn-packages" aria-controls="tab-packages" data-tab="packages">Packages &amp; files</button>
-      <button type="button" role="tab" id="btn-relationships" aria-controls="tab-relationships" data-tab="relationships">Relationships</button>
-      <button type="button" role="tab" id="btn-gaps" aria-controls="tab-gaps" data-tab="gaps">Gap report</button>
-      <button type="button" role="tab" id="btn-json" aria-controls="tab-json" data-tab="json">SPDX JSON</button>
+  <div class="wrap results">
+    <section class="card hidden" id="resultCard">
+      <h2>Result: <span id="inputName" class="mono"></span></h2>
+      <div id="banner" class="banner"></div>
+      <div class="actions" id="actions"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="tabs hidden" id="tabs" role="tablist" aria-label="Result details">
+        <button type="button" role="tab" id="btn-packages" aria-controls="tab-packages" data-tab="packages">Packages &amp; files</button>
+        <button type="button" role="tab" id="btn-relationships" aria-controls="tab-relationships" data-tab="relationships">Relationships</button>
+        <button type="button" role="tab" id="btn-gaps" aria-controls="tab-gaps" data-tab="gaps">Gap report</button>
+        <button type="button" role="tab" id="btn-json" aria-controls="tab-json" data-tab="json">SPDX JSON</button>
+      </div>
+      <div id="tab-packages" class="hidden" role="tabpanel" aria-labelledby="btn-packages" tabindex="0"></div>
+      <div id="tab-relationships" class="hidden" role="tabpanel" aria-labelledby="btn-relationships" tabindex="0"></div>
+      <div id="tab-gaps" class="hidden" role="tabpanel" aria-labelledby="btn-gaps" tabindex="0"></div>
+      <div id="tab-json" class="hidden" role="tabpanel" aria-labelledby="btn-json" tabindex="0"></div>
+    </section>
+
+    <section class="card hidden" id="speedCard">
+      <h2>Speed test</h2>
+      <div id="speed"></div>
+    </section>
+  </div>
+
+  <div class="marquee section" style="padding-block:28px;margin-top:96px" aria-hidden="true">
+    <div class="marquee-track">
+      <span>JSON <em>✳</em></span><span>CSV <em>✳</em></span><span>SPDX 2.3 <em>✳</em></span><span>SBOM <em>✳</em></span><span>NOASSERTION <em>✳</em></span><span>Gap report <em>✳</em></span>
+      <span class="copy">JSON <em>✳</em></span><span class="copy">CSV <em>✳</em></span><span class="copy">SPDX 2.3 <em>✳</em></span><span class="copy">SBOM <em>✳</em></span><span class="copy">NOASSERTION <em>✳</em></span><span class="copy">Gap report <em>✳</em></span>
     </div>
-    <div id="tab-packages" class="hidden" role="tabpanel" aria-labelledby="btn-packages" tabindex="0"></div>
-    <div id="tab-relationships" class="hidden" role="tabpanel" aria-labelledby="btn-relationships" tabindex="0"></div>
-    <div id="tab-gaps" class="hidden" role="tabpanel" aria-labelledby="btn-gaps" tabindex="0"></div>
-    <div id="tab-json" class="hidden" role="tabpanel" aria-labelledby="btn-json" tabindex="0"></div>
+  </div>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="sec-head rise">
+        <h2>How it works</h2>
+        <p>Four steps take you from a scanner's file to an SBOM you can share.</p>
+      </div>
+      <ol class="stack" role="list" style="list-style:none;margin:0;padding:0">
+        <li class="step"><div class="num" aria-hidden="true">01</div><div><h3>Upload</h3><p>JSON or CSV scan file</p></div></li>
+        <li class="step"><div class="num" aria-hidden="true">02</div><div><h3>Convert</h3><p>Mapped to SPDX 2.3, unknowns marked</p></div></li>
+        <li class="step"><div class="num" aria-hidden="true">03</div><div><h3>Validate</h3><p>Official SPDX schema check</p></div></li>
+        <li class="step"><div class="num" aria-hidden="true">04</div><div><h3>Download</h3><p>Ready-to-share SBOM file</p></div></li>
+      </ol>
+    </div>
   </section>
 
-  <section class="card hidden" id="speedCard">
-    <h2>Speed test</h2>
-    <div id="speed"></div>
+  <section class="section" id="numbers" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rise">
+        <h2>The numbers</h2>
+        <p>From the project's own automated tests and speed test.</p>
+      </div>
+      <div class="cells rise">
+        <div class="cell"><b data-count="100">100%</b><span>outputs pass the official SPDX 2.3 schema</span></div>
+        <div class="cell"><b>0.15 s</b><span>for 1,000 files + 50 packages on our test laptop</span></div>
+        <div class="cell"><b>87</b><span>automated tests passing</span></div>
+        <div class="cell"><b>0</b><span>values ever guessed or invented</span></div>
+      </div>
+    </div>
   </section>
 
-  <section class="card" id="example">
-    <h2>What happens when data is missing?</h2>
-    <p class="lead">This is <b>libbar</b> from the Missing fields sample. The scan only gives its ID and name, so the tool writes NOASSERTION, SPDX's word for "not known", where it needs a value. Version is optional, so it's left out. The gap report lists all of this.</p>
-    <div class="ba">
-      <div><h3>In the scan</h3><pre>{
+  <section class="section" id="example" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rise">
+        <h2>What happens when data is missing?</h2>
+        <p class="lead">This is <b>libbar</b> from the Missing fields sample. The scan only gives its ID and name, so the tool writes NOASSERTION, SPDX's word for "not known", where it needs a value. Version is optional, so it's left out. The gap report lists all of this.</p>
+      </div>
+      <div class="ba rise">
+        <div><h3>In the scan</h3><pre>{
   "id": "pkg-libbar",
   "name": "libbar"
 }</pre></div>
-      <div><h3>In the SPDX file (part of the package record)</h3><pre>{
+        <div><h3>In the SPDX file (part of the package record)</h3><pre>{
   "name": "libbar",
   "supplier": <mark>"NOASSERTION"</mark>,
   "downloadLocation": <mark>"NOASSERTION"</mark>,
@@ -444,22 +175,58 @@
   "licenseConcluded": <mark>"NOASSERTION"</mark>,
   "copyrightText": <mark>"NOASSERTION"</mark>
 }</pre></div>
+      </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Why this tool, and not just AI?</h2>
-    <div class="why">
-      <div><b>Never guesses</b>Unknown values become NOASSERTION; missing required data is an error. AI can invent a license or checksum.</div>
-      <div><b>Repeatable rules</b>The same scan gets the same IDs and order. Downloads here also record the current time; for identical files, set <code>--created</code> on the command line.</div>
-      <div><b>Officially validated</b>Every file is checked against the official SPDX 2.3 JSON schema before it is saved.</div>
-      <div><b>Traceable</b>Every value comes from the scan or a documented rule. To keep files on your own computer, run the tool there instead of using a hosted site.</div>
+  <section class="section" id="why" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rise">
+        <h2>Why this tool?</h2>
+        <p>Four things a guess can't give you.</p>
+      </div>
+      <div class="faq rise">
+        <details open><summary>Never guesses<span class="plus" aria-hidden="true"></span></summary><p>Unknown values become NOASSERTION; missing required data is an error. A guess can look like a real license or checksum.</p></details>
+        <details><summary>Repeatable rules<span class="plus" aria-hidden="true"></span></summary><p>The same scan gets the same IDs and order. Downloads here also record the current time; for identical files, set <code>--created</code> on the command line.</p></details>
+        <details><summary>Officially validated<span class="plus" aria-hidden="true"></span></summary><p>Every file is checked against the official SPDX 2.3 JSON schema before it is saved.</p></details>
+        <details><summary>Traceable<span class="plus" aria-hidden="true"></span></summary><p>Every value comes from the scan or a documented rule. To keep files on your own computer, run the tool there instead of using a hosted site.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="closing rise">
+        <h2>Ready when your scan is.</h2>
+        <div class="row2">
+          <p>Drop in a JSON or CSV file, or start with a sample.</p>
+          <a class="btn btn-white" href="#try">Choose a scan file</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
+
 <footer>
-  <span>SPDX Report Export Tool · Project G370 · Bibek Roy</span>
-  <span>Python · SPDX 2.3 · <a href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">GitHub</a></span>
+  <div class="wrap">
+    <div class="foot-cols">
+      <div><h3>Project</h3><ul>
+        <li><span>SPDX Report Export Tool · Project G370 · Bibek Roy</span></li>
+        <li><span>Python · SPDX 2.3</span></li>
+      </ul></div>
+      <div><h3>Code</h3><ul>
+        <li><a href="https://github.com/bibekbrg/spdx-export-tool" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/bibekbrg/spdx-export-tool/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User guide</a></li>
+        <li><a href="https://github.com/bibekbrg/spdx-export-tool/blob/main/docs/TESTING.md" target="_blank" rel="noopener">Testing</a></li>
+      </ul></div>
+      <div><h3>On this page</h3><ul>
+        <li><a href="#try">Try it</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#why">Why this tool</a></li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="giant" aria-hidden="true">SPDX</div>
 </footer>
 
 <script type="application/json" id="tplJson">
@@ -773,10 +540,10 @@ function packageSearch(box, total) {
 }
 
 // license breakdown donut (SVG)
-// every colour has at least 3:1 contrast on the dark card
-const PALETTE = ["#8FCB9B", "#E6DFB8", "#4FA07A", "#D9A77A", "#7FB8C4", "#B8D1A8", "#C98F8F", "#A9A3D6"];
-const UNKNOWN = "#7D8A78";
-const NONE_COLOUR = "#D5DBCF", OTHER_COLOUR = "#5F8F8F", MAX_LICENSES = PALETTE.length;
+// colours are theme variables in style.css; each has at least 3:1 contrast on the card
+const PALETTE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--c${n})`);
+const UNKNOWN = "var(--c-unknown)";
+const NONE_COLOUR = "var(--c-none)", OTHER_COLOUR = "var(--c-other)", MAX_LICENSES = PALETTE.length;
 // [license, package count, colour], biggest first. Extra licenses are added together so no colour repeats.
 function licenseGroups(packages) {
   const counts = new Map();
@@ -808,17 +575,17 @@ function licenseOverview(doc) {
   const total = doc.packages.length, R = 54, C = 2 * Math.PI * R;
   const chart = svg("svg", { viewBox: "0 0 140 140", width: "180", height: "180", class: "donut", role: "img",
     "aria-label": "Licenses declared: " + entries.map(([lic, n]) => `${lic} ${n} of ${total}`).join(", ") });
-  chart.append(svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: "#eef0e8", "stroke-width": 18 }));
+  chart.append(svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: "currentColor", "stroke-width": 18 }));
   let offset = 0;
   entries.forEach(([, n, colour]) => {
     const len = (n / total) * C, gap = entries.length > 1 ? Math.min(2, len / 2) : 0;
-    const c = svg("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: colour,
+    const c = svg("circle", { cx: 70, cy: 70, r: R, fill: "none", style: `stroke:${colour}`,
       "stroke-width": 18, "stroke-dasharray": `0 ${C}`, "stroke-dashoffset": -offset, transform: "rotate(-90 70 70)" });
     requestAnimationFrame(() => requestAnimationFrame(() => c.setAttribute("stroke-dasharray", entries.length > 1 ? `${len - gap} ${C - len + gap}` : "none")));
     chart.append(c); offset += len;
   });
-  const t1 = svg("text", { x: 70, y: 68, "text-anchor": "middle", "font-size": 26, "font-weight": 800, fill: "#0F1F17" }); t1.textContent = total;
-  const t2 = svg("text", { x: 70, y: 86, "text-anchor": "middle", "font-size": 10, fill: "#6B7F67" }); t2.textContent = total === 1 ? "package" : "packages";
+  const t1 = svg("text", { x: 70, y: 68, "text-anchor": "middle", "font-size": 26, "font-weight": 800, fill: "currentColor" }); t1.textContent = total;
+  const t2 = svg("text", { x: 70, y: 86, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }); t2.textContent = total === 1 ? "package" : "packages";
   chart.append(t1, t2);
   const legend = h("div", { class: "legend" }, h("div", { class: "section-label" }, "Licenses declared"),
     entries.map(([lic, n, colour]) => h("div", {}, h("i", { style: `background:${colour}` }),
@@ -945,99 +712,75 @@ async function runSpeedTest() {
   }
 }
 
-// hero: count-up stats + animated pipeline steps
-function countUp() {
-  if (calm) return;  // the final numbers are already in the page
-  document.querySelectorAll("[data-count]").forEach((el) => {
-    const target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || "0"), suf = el.dataset.suffix || "";
-    const start = performance.now(), dur = 1200;
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / dur), v = target * (1 - Math.pow(1 - t, 3));
-      el.textContent = v.toFixed(dec) + suf;
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+// headline: each word slides up from behind a mask
+function splitHeadline() {
+  const el = $("#headline"), words = el.dataset.text.split(" ");
+  el.replaceChildren(...words.map((w, i) => [h("span", { class: "w" + (i >= words.length - 3 ? " accent" : "") },
+    h("span", { style: `--d:${(i * 0.06).toFixed(2)}s` }, w)), " "]).flat());
+}
+
+// light / dark theme, saved for next time
+function setupTheme() {
+  const btn = $("#themeBtn"), root = document.documentElement;
+  const label = () => btn.setAttribute("aria-label", root.dataset.theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+  label();
+  btn.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    label();
   });
 }
-function cycleSteps() {
-  if (calm) return;
-  const steps = document.querySelectorAll(".steps div"); let i = 0;
-  const go = () => { steps.forEach((s, j) => s.classList.toggle("active", j === i)); i = (i + 1) % steps.length; };
-  go(); setInterval(go, 2200);
-}
-// headline: blur-in word by word, last words shiny
-function blurHeadline() {
-  const el = $("#headline"); const words = el.dataset.text.split(" ");
-  el.replaceChildren(...words.map((w, i) => {
-    const s = h("span", { class: "w" + (i >= words.length - 3 ? " shiny" : ""), style: `animation-delay:${i * 0.07}s` }, w);
-    return [s, " "];
-  }).flat());
-}
 
-// spotlight: soft glow follows the mouse on cards
-let spotQueued = false, spotEvt = null;
-document.addEventListener("pointermove", (e) => {
-  spotEvt = e;
-  if (spotQueued) return;
-  spotQueued = true;
-  requestAnimationFrame(() => {  // at most once per frame
-    spotQueued = false;
-    const c = spotEvt.target.closest && spotEvt.target.closest(".card, .sample, .stat");
-    if (!c) return;
-    c.classList.add("spot");
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", `${spotEvt.clientX - r.left}px`);
-    c.style.setProperty("--my", `${spotEvt.clientY - r.top}px`);
-  });
-}, { passive: true });
-
-// header particles: drifting dots joined by faint lines
-function particles() {
-  const cv = $("#fx"), ctx = cv.getContext("2d"), host = cv.parentElement;
-  if (calm) return;
-  let W, H, pts = [], mouse = { x: -999, y: -999 };
-  const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = host.clientWidth; H = host.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.min(45, Math.round((W * H) / 26000));
-    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.6 + .4 }));
+// scroll effects, at most once per frame: solid top bar, progress line, card tilt, stacked cards
+function setupScroll() {
+  const bar = $("#topbar"), progress = $("#progress"), card = $("#try"), steps = [...document.querySelectorAll(".step")];
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    bar.classList.toggle("solid", y > 8);
+    progress.style.setProperty("--p", max > 0 ? Math.min(1, y / max).toFixed(4) : "0");
+    if (calm) return;
+    // the preview card starts tilted back and lies flat as it scrolls up
+    const top = card.getBoundingClientRect().top, flatAt = innerHeight * 0.25;
+    const t = Math.max(0, Math.min(1, (top - flatAt) / (innerHeight - flatAt)));
+    card.style.setProperty("--tilt", (t * 12).toFixed(2) + "deg");
+    // each step card shrinks a little as the next one covers it
+    steps.forEach((s, i) => {
+      const next = steps[i + 1];
+      if (!next) return;
+      const gap = next.getBoundingClientRect().top - s.getBoundingClientRect().top;
+      const cover = Math.max(0, Math.min(1, 1 - gap / s.offsetHeight));
+      s.style.setProperty("--s", (1 - cover * 0.05).toFixed(4));
+    });
   };
-  host.addEventListener("pointermove", (e) => { const r = host.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-  host.addEventListener("pointerleave", () => (mouse = { x: -999, y: -999 }));
-  let visible = true, last = 0;
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(host);
-  const step = (now = 0) => {
-    requestAnimationFrame(step);
-    if (!visible || document.hidden || now - last < 33) return;  // ~30 fps, pause when not on screen
-    last = now;
-    ctx.clearRect(0, 0, W, H);
-    for (const p of pts) {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
-      const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-      if (dm < 120) { p.x += (p.x - mouse.x) / dm * .6; p.y += (p.y - mouse.y) / dm * .6; }
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = "rgba(199,203,184,.7)"; ctx.fill();
-    }
-    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < 110) { ctx.strokeStyle = `rgba(107,127,103,${(1 - d / 110) * .35})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-    }
-  };
-  resize(); addEventListener("resize", resize); step();
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
 }
 
-// "Try it now": smooth scroll + flash the upload card
-document.querySelector('a[href="#try"]').addEventListener("click", (e) => {
+// sections fade up as they come into view
+function setupRise() {
+  const items = document.querySelectorAll(".rise");
+  if (calm || !("IntersectionObserver" in window)) { items.forEach((e) => e.classList.add("in")); return; }
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -10% 0px" });
+  items.forEach((e) => io.observe(e));
+}
+
+// "Try it now" and the other links to the tool: scroll there, focus the upload box, flash the card
+document.querySelectorAll('a[href="#try"]').forEach((a) => a.addEventListener("click", (e) => {
   e.preventDefault();
   const t = $("#try"); jumpTo(t); $("#drop").focus({ preventScroll: true });
   if (calm) return;
-  t.animate([{ boxShadow: "0 0 0 0 rgba(199,203,184,.0)" }, { boxShadow: "0 0 0 6px rgba(199,203,184,.35)" }, { boxShadow: "0 0 0 0 rgba(199,203,184,.0)" }], { duration: 1200, delay: 350 });
-});
+  t.animate([{ boxShadow: "0 0 0 0 var(--glow)" }, { boxShadow: "0 0 0 8px var(--glow)" }, { boxShadow: "0 0 0 0 var(--glow)" }], { duration: 1200, delay: 350 });
+}));
 
-blurHeadline();
-particles();
-countUp();
-cycleSteps();
+splitHeadline();
+setupTheme();
+setupScroll();
+setupRise();
 init();
 </script>
 </body>

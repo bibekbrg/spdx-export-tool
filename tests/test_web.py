@@ -47,10 +47,14 @@ def test_page_loads_nothing_from_other_sites(base_url):
     page = body.decode("utf-8")
     assert "fonts.googleapis.com" not in page
     assert "<script src=" not in page
-    assert 'rel="stylesheet"' not in page
-    status, ctype, font = get(base_url + "/inter.woff2")
-    assert (status, ctype) == (200, "font/woff2")
-    assert font[:4] == b"wOF2"
+    assert re.findall(r'<link rel="stylesheet" href="([^"]+)"', page) == ["/style.css"]
+    status, ctype, css = get(base_url + "/style.css")
+    assert (status, ctype) == (200, "text/css; charset=utf-8")
+    assert b"http" not in css  # fonts and images come from this site only
+    for name in ("inter", "jakarta", "geist-mono-500", "geist-mono-700"):
+        status, ctype, font = get(f"{base_url}/{name}.woff2")
+        assert (status, ctype) == (200, "font/woff2")
+        assert font[:4] == b"wOF2"
 
 
 def test_page_is_clear_about_uploads(base_url):

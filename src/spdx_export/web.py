@@ -35,6 +35,14 @@ SAMPLES = {
     "missing_fields_scan.json": "Missing fields",
     "broken_scan.json": "Broken file",
 }
+# files the page needs, served from the webui folder
+STATIC = {
+    "/style.css": "text/css; charset=utf-8",
+    "/inter.woff2": "font/woff2",
+    "/jakarta.woff2": "font/woff2",
+    "/geist-mono-500.woff2": "font/woff2",
+    "/geist-mono-700.woff2": "font/woff2",
+}
 
 
 def analyze(path: Path, display_name: str) -> dict:
@@ -115,9 +123,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             page = resources.files("spdx_export").joinpath("webui", "index.html").read_bytes()
             self._send(200, page, "text/html; charset=utf-8")
-        elif self.path == "/inter.woff2":
-            font = resources.files("spdx_export").joinpath("webui", "inter.woff2").read_bytes()
-            self._send(200, font, "font/woff2")
+        elif self.path in STATIC:
+            data = resources.files("spdx_export").joinpath("webui", self.path[1:]).read_bytes()
+            self._send(200, data, STATIC[self.path])
         elif self.path == "/api/info":
             available = [{"name": n, "label": label} for n, label in SAMPLES.items()
                          if (SAMPLES_DIR / n).is_file()]

@@ -20,7 +20,7 @@ spdx-export-web = "spdx_export.web:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-spdx_export = ["schemas/*.json", "webui/*.html", "webui/*.woff2", "webui/*-LICENSE.txt"]
+spdx_export = ["schemas/*.json", "webui/*.html", "webui/*.css", "webui/*.woff2", "webui/*-LICENSE.txt"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

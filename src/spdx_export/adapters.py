@@ -1,7 +1,7 @@
 """Input adapters: read a JSON or CSV scan file into clean model objects.
 
 Bad records are never fixed or guessed. They are set aside and reported
-as ERROR diagnostics (see docs/MISSING_DATA_POLICY.md).
+as ERROR diagnostics (see "Missing data" in README.md).
 """
 
 import csv

@@ -1,6 +1,6 @@
 """Map clean scan data to an SPDX 2.3 document (a Python dict).
 
-Rules come from docs/FIELD_MAPPING.md and docs/MISSING_DATA_POLICY.md.
+Rules are in README.md: "Field mapping" and "Missing data".
 Every missing value becomes NOASSERTION or is left out, and is logged.
 """
 

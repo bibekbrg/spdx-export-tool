@@ -1,6 +1,6 @@
 # Sample scan files
 
-Test inputs for the tool. The format is described in [docs/INPUT_FORMAT.md](../docs/INPUT_FORMAT.md).
+Test inputs for the tool. The format is described in the [README](../README.md#input-format).
 
 | File | What it is | Expected result |
 |---|---|---|

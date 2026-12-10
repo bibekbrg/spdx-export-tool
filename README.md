@@ -15,7 +15,7 @@ Converts compliance scan records (**JSON** or **CSV**) into a validated **SPDX 2
 
 ## Contents
 
-[Quick start](#quick-start) · [Usage](#usage) · [Input format](#input-format) · [Field mapping](#field-mapping) · [Missing data](#missing-data) · [How it works](#how-it-works) · [Testing](#testing) · [Deployment](#deployment) · [Limitations](#limitations)
+[Quick start](#quick-start) · [Usage](#usage) · [Input format](#input-format) · [Field mapping](#field-mapping) · [Missing data](#missing-data) · [How it works](#how-it-works) · [Testing](#testing) · [Deployment](#deployment) · [Limitations](#limitations) · [License](#license)
 
 ## Quick start
 
@@ -196,3 +196,7 @@ The live site runs on Render's free plan from [`render.yaml`](render.yaml): it i
 - Output is SPDX 2.3 JSON only. Tag:Value and SPDX 3.0 are possible future work.
 - Licenses are copied as given. Checking them against the SPDX License List, and handling custom `LicenseRef-` licenses, depends on the mentor's decision.
 - The tool documents what the scan says. It does not give legal approval of license compliance.
+
+## License
+
+[MIT](LICENSE) © 2026 Bibek Roy. Issues and pull requests are welcome at https://github.com/bibekbrg/spdx-export-tool/issues.
